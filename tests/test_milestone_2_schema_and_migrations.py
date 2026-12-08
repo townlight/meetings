@@ -494,7 +494,7 @@ def test_alembic_command_upgrades_real_pgvector_database(
                 ).scalars()
             )
 
-        assert townlight_core_revision == "townlight_core_0009"
+        assert townlight_core_revision == "townlight_core_0013"
         assert townlight_meetings_revision == "townlight_meetings_0016"
         assert {"agenda_item_ids", "snapshot_hash", "actor"} <= packet_version_columns
         assert "uq_packet_versions_meeting_version" in packet_version_constraints

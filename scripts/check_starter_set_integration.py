@@ -16,7 +16,7 @@ from townlight_meetings import __version__
 
 
 DEFAULT_UMBRELLA_ROOT = ROOT.parent / "townlight"
-EXPECTED_TOWNLIGHT_CORE_RUNTIME = "1.3.0.dev2"
+EXPECTED_TOWNLIGHT_CORE_RUNTIME = "1.3.0.dev3"
 EXPECTED_RECORDS_VERSION = "1.8.0.dev2"
 
 
