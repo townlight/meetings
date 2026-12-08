@@ -81,7 +81,7 @@ metadata.update(
         "upstream": {
             "repo": "townlight/core",
             "candidate_commit": os.environ["TOWNLIGHT_CORE_COMMIT"],
-            "candidate_package_version": "1.3.0.dev2",
+            "candidate_package_version": "1.3.0.dev3",
             "freeze_scope": "Historical original release evidence; not the installed candidate dependency",
             "freeze_tag": os.environ["TOWNLIGHT_CORE_FREEZE_TAG"],
             "package_version": os.environ["TOWNLIGHT_CORE_PACKAGE_VERSION"],
@@ -147,7 +147,7 @@ import townlight_core
 import townlight_meetings
 from townlight_meetings.main import app
 
-assert townlight_core.__version__ == "1.3.0.dev2"
+assert townlight_core.__version__ == "1.3.0.dev3"
 assert townlight_meetings.__version__ == "1.0.6"
 assert app.title == "Townlight Meetings"
 assert callable(townlight_core.validate_manifest)
@@ -208,7 +208,7 @@ manifest = {
     "upstream": {
         "repo": "townlight/core",
         "candidate_commit": os.environ["TOWNLIGHT_CORE_COMMIT"],
-        "candidate_package_version": "1.3.0.dev2",
+        "candidate_package_version": "1.3.0.dev3",
         "freeze_scope": "Historical original release evidence; not the installed candidate dependency",
         "repo_url": os.environ.get("TOWNLIGHT_CORE_REPO_URL", ""),
         "freeze_tag": os.environ["TOWNLIGHT_CORE_FREEZE_TAG"],
@@ -231,7 +231,7 @@ manifest = {
         "linux_amd64_sha256": os.environ["CLEANROOM_COSIGN_SHA256"],
     },
     "pinning_rules": {
-        "townlight_core_dependency": "1.3.0.dev2 wheel built from config/core-source.json exact commit",
+        "townlight_core_dependency": "1.3.0.dev3 wheel built from config/core-source.json exact commit",
         "placeholder_namespaces_forbidden": ["townlight_core.catalog", "townlight_core.exemptions", "townlight_core.scaffold"],
     },
     "network": {

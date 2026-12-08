@@ -22,7 +22,7 @@ public posting, public archives, and Townlight Core-backed integration contracts
 - Frontend: React, Vite, TypeScript.
 - Runtime: Docker Compose, local-first deployment.
 - Distribution/import: `townlight-meetings` / `townlight_meetings`, version1.0.5.
-- Shared platform dependency: `townlight-core==1.3.0.dev2`. The exact source
+- Shared platform dependency: `townlight-core==1.3.0.dev3`. The exact source
   commit is in `config/core-source.json`; `scripts/install-core-candidate.py`
   builds its local wheel for clean source CI. Never invent a renamed historical
   release asset or fall back to a moving branch/package-index name.

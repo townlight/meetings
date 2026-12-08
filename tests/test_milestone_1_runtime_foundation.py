@@ -43,7 +43,7 @@ def test_pyproject_targets_published_townlight_core_freeze_release_wheel() -> No
     data = load_pyproject()
     dependencies = data["project"]["dependencies"]
 
-    assert "townlight-core==1.3.0.dev2" in dependencies
+    assert "townlight-core==1.3.0.dev3" in dependencies
     assert not any(
         "townlight_core>=" in dep or "townlight_core~=" in dep or dep == "townlight_core==0.12.0"
         for dep in dependencies
