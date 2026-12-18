@@ -107,7 +107,7 @@ download_townlight_core_freeze_assets() {
     )
     for asset in "${assets[@]}"; do
         run_step "download-townlight_core-${asset}" \
-            curl -fsSL --retry 3 --retry-delay 2 \
+            curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors --connect-timeout 20 \
             -o "${EVIDENCE_DIR}/townlight_core-freeze-assets/${asset}" \
             "${TOWNLIGHT_CORE_RELEASE_BASE_URL}/${asset}"
     done
