@@ -1,6 +1,6 @@
 # Linux server install (standalone Townlight Meetings)
 
-This guide installs Townlight Meetings (townlight-meetings 1.0.6) on one Linux server with Docker Compose. Staff and residents use it from a browser on the town network. Nothing is installed on their PCs.
+This guide installs Townlight Meetings (townlight-meetings 1.0.7) on one Linux server with Docker Compose. Staff and residents use it from a browser on the town network. Nothing is installed on their PCs.
 
 The build and run steps below were checked on Ubuntu 24.04 (64-bit x86). Other current Docker hosts should work, but were not tested here.
 
@@ -58,7 +58,7 @@ The build and run steps below were checked on Ubuntu 24.04 (64-bit x86). Other c
    curl http://127.0.0.1:8081/api/public/meetings
    ```
 
-   `/health` returns JSON with `"status":"ok"`, `"service":"townlight_meetings"`, `"version":"1.0.6"` and `"townlight_core":"1.3.0.dev3"`. The frontend check returns HTTP 200 and the public meetings call returns the seeded public archive (synthetic Brookfield demo data when `TOWNLIGHT_MEETINGS_DEMO_SEED=1`, the default).
+   `/health` returns JSON with `"status":"ok"`, `"service":"townlight_meetings"`, `"version":"1.0.7"` and `"townlight_core":"1.3.0.dev3"`. The frontend check returns HTTP 200 and the public meetings call returns the seeded public archive (synthetic Brookfield demo data when `TOWNLIGHT_MEETINGS_DEMO_SEED=1`, the default).
 
    All seven services run with `restart: unless-stopped`, so after a server or Docker restart they come back by themselves once the Docker service starts at boot. Confirm Docker is enabled at boot (`sudo systemctl enable docker` on a systemd host).
 

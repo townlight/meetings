@@ -5,9 +5,16 @@
 
 All notable changes to CivicMeetings (formerly CivicClerk) are documented here.
 
-## [Unreleased]
+## [1.0.7] - 2026-12-18
 
 - License note: versions already released keep the license they shipped with (AGPL-3.0-only); new versions are Apache-2.0 for code and CC BY 4.0 for documents.
+
+### Added
+- Added standalone Linux server install support for the Docker Compose stack:
+  `docs/install-linux.md` (setup, ports, staff sign-in paths, backup, updates,
+  troubleshooting) with a README pointer, `restart: unless-stopped` on all
+  Compose services, default web host port moved from 8080 to 8081, and the
+  Townlight Core source pin advanced to `9dc56e1899fd1324440df23419bb1acd314d3489`.
 
 ### Fixed
 - Fixed installed local-AI minutes generation for the Windows-Local bundle.
