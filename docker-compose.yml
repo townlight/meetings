@@ -1,6 +1,7 @@
 services:
   postgres:
     image: pgvector/pgvector:pg17
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${TOWNLIGHT_MEETINGS_POSTGRES_USER:-townlight_meetings}
       POSTGRES_PASSWORD: ${TOWNLIGHT_MEETINGS_POSTGRES_PASSWORD:-townlight_meetings}
@@ -15,6 +16,7 @@ services:
 
   redis:
     image: redis:7.2-alpine
+    restart: unless-stopped
     volumes:
       - redisdata:/data
     healthcheck:
@@ -25,6 +27,7 @@ services:
 
   ollama:
     image: ollama/ollama:latest
+    restart: unless-stopped
     volumes:
       - ollamadata:/root/.ollama
     healthcheck:
@@ -37,6 +40,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.backend
+    restart: unless-stopped
     environment: &townlight_meetings_env
       TOWNLIGHT_MEETINGS_STAFF_AUTH_MODE: ${TOWNLIGHT_MEETINGS_STAFF_AUTH_MODE:-protected}
       TOWNLIGHT_MEETINGS_STAFF_OIDC_PROVIDER: ${TOWNLIGHT_MEETINGS_STAFF_OIDC_PROVIDER:-}
@@ -106,6 +110,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.backend
+    restart: unless-stopped
     command: celery -A townlight_meetings.worker worker --loglevel=info
     environment: *townlight_meetings_env
     volumes:
@@ -127,6 +132,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.backend
+    restart: unless-stopped
     command: celery -A townlight_meetings.worker beat --loglevel=info
     environment: *townlight_meetings_env
     depends_on:
@@ -137,8 +143,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.frontend
+    restart: unless-stopped
     ports:
-      - "${TOWNLIGHT_MEETINGS_WEB_PORT:-8080}:80"
+      - "${TOWNLIGHT_MEETINGS_WEB_PORT:-8081}:80"
     depends_on:
       api:
         condition: service_healthy

@@ -6,6 +6,10 @@ This module is released as part of the Townlight Windows suite. For the current 
 
 For an existing city, make and verify a backup, close Townlight, run the signed Windows 1.12.0.1 MSI, then reopen Townlight under the same Windows account and existing profile. The upgrade from 1.11.0.1 and preserving data through uninstall were not checked for 1.12.0.1, and the strict upgrade run on the released installer stopped at a 30-second screen wait and was not rerun. See the [acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.12.0.1/ACCEPTANCE-Windows-1.12.0.1.md).
 
+## Linux server install
+
+Townlight Meetings can run as a standalone Docker Compose server on Linux. See [docs/install-linux.md](docs/install-linux.md) for requirements, install, ports, staff sign-in, backup and updates.
+
 ## Windows 1.9.2.1 historical shared staff release
 
 The Windows 1.9.2.1 Suite release let named staff use Meetings from a Windows workstation through the city host, prepare and correct council packet revisions, and submit only separately approved revisions for portal delivery. This is a Suite integration, not a standalone Meetings release.

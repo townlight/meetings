@@ -52,7 +52,7 @@ Source: "launch-start.ps1"; DestDir: "{app}\installer\windows"; Flags: ignorever
 Name: "{group}\Start Townlight Meetings"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\installer\windows\launch-start.ps1"""; WorkingDir: "{app}"
 Name: "{group}\Install or Repair Townlight Meetings"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\installer\windows\launch-install.ps1"""; WorkingDir: "{app}"
 Name: "{group}\Stop Townlight Meetings"; Filename: "docker"; Parameters: "compose down"; WorkingDir: "{app}"
-Name: "{group}\Open Townlight Meetings Staff App"; Filename: "http://127.0.0.1:8080/"
+Name: "{group}\Open Townlight Meetings Staff App"; Filename: "http://127.0.0.1:8081/"
 Name: "{group}\Installer README"; Filename: "{app}\installer\windows\README.md"
 Name: "{group}\Uninstall Townlight Meetings"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Start Townlight Meetings"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\installer\windows\launch-start.ps1"""; WorkingDir: "{app}"; Tasks: desktopicon
