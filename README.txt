@@ -4,6 +4,10 @@ Townlight for Windows 1.11.0.1 is the current signed public beta. See the [relea
 
 For an existing city, make and verify a backup, close Townlight, run the signed Windows 1.11.0.1 MSI, then reopen Townlight under the same Windows account and existing profile. The upgrade from 1.10.0.1 kept existing data; Elections approval after the upgrade and data preservation after uninstall are not yet verified.
 
+## Linux server install
+
+Townlight Meetings can run as a standalone Docker Compose server on Linux. See [docs/install-linux.md](docs/install-linux.md) for requirements, install, ports, staff sign-in, backup and updates.
+
 ## Windows 1.9.2.1 historical shared staff release
 
 The Windows 1.9.2.1 Suite release let named staff use Meetings from a Windows workstation through the city host, prepare and correct council packet revisions, and submit only separately approved revisions for portal delivery. This is a Suite integration, not a standalone Meetings release.

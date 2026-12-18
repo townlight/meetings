@@ -98,7 +98,7 @@ if (-not (Test-Path $EnvPath)) {
 }
 
 $apiPort = Read-EnvValue -Name "TOWNLIGHT_MEETINGS_API_PORT" -Default "8776"
-$webPort = Read-EnvValue -Name "TOWNLIGHT_MEETINGS_WEB_PORT" -Default "8080"
+$webPort = Read-EnvValue -Name "TOWNLIGHT_MEETINGS_WEB_PORT" -Default "8081"
 $seedMode = Read-EnvValue -Name "TOWNLIGHT_MEETINGS_DEMO_SEED" -Default "1"
 $authMode = Read-EnvValue -Name "TOWNLIGHT_MEETINGS_STAFF_AUTH_MODE" -Default "protected"
 

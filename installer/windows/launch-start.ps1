@@ -25,5 +25,5 @@ if (-not (Test-Path $EnvPath)) {
 }
 
 docker compose up -d
-$webPort = Read-EnvValue -Name "TOWNLIGHT_MEETINGS_WEB_PORT" -Default "8080"
+$webPort = Read-EnvValue -Name "TOWNLIGHT_MEETINGS_WEB_PORT" -Default "8081"
 Start-Process "http://127.0.0.1:$webPort/"
