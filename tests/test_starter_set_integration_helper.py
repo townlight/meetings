@@ -35,7 +35,7 @@ def _write_umbrella_fixture(root: Path) -> None:
                     },
                     {
                         "id": "townlight_meetings",
-                        "current_version": "1.0.7",
+                        "current_version": "1.0.8",
                         "selectable": True,
                         "townlight_core_requirement": "1.3.0.dev3",
                         "dependencies": ["townlight_core"],
@@ -50,7 +50,7 @@ def _write_umbrella_fixture(root: Path) -> None:
             [
                 "Townlight Core installs first",
                 "Townlight Records and Townlight Meetings are selectable",
-                "Townlight Meetings reports version 1.0.7 with Townlight Core 1.3.0.dev3",
+                "Townlight Meetings reports version 1.0.8 with Townlight Core 1.3.0.dev3",
                 "--staff-mode bearer --workflow-proof",
                 "Package Cleanroom Contract",
                 "workflow_proof_requested=true",

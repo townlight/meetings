@@ -22,7 +22,7 @@ Windows x64 Beta 1 · MSI 1.12.0.1
 
 Windows 1.8.1.1 adds shared meeting imports for 31 source families, with 34 supported source/format pairs. Installed Windows Sandbox checks exercised preview, save and durable readback using public captures and fixtures, plus the documented Townlight handoffs. These checks do not establish automatic discovery on every live portal or a complete retest of every module.
 
-The shared import implementation is in development in townlight-meetings 1.0.7. See the
+The shared import implementation is in development in townlight-meetings 1.0.8. See the
 [Townlight meeting import guide](https://github.com/townlight/townlight/blob/main/docs/meeting-imports.md).
 
 - <a href="https://townlight.github.io/manuals/meetings.html#townlight-meetings-manual" id="toc-townlight-meetings-manual">Townlight Meetings Manual</a>

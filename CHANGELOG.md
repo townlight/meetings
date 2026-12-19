@@ -5,6 +5,10 @@
 
 All notable changes to CivicMeetings (formerly CivicClerk) are documented here.
 
+## [1.0.8] - 2026-12-18
+
+- Release workflow now runs on ubuntu-24.04 (ubuntu-latest moved to 26.04, which Playwright cannot install browsers on); no product change since 1.0.7.
+
 ## [1.0.7] - 2026-12-18
 
 - License note: versions already released keep the license they shipped with (AGPL-3.0-only); new versions are Apache-2.0 for code and CC BY 4.0 for documents.
