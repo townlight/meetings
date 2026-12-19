@@ -112,6 +112,8 @@ For a new city, install the signed Townlight Windows 1.12.0.1 MSI and complete f
 6.  Create named staff through Settings. Import authorized sources using each product’s source library. All examples in this package are synthetic; they are not municipal authority.
 7.  Set up Station during first run with the full profile or with Meetings and Records selected. On an existing installation, open Settings → Modules → Townlight Station → Set up meeting recording. Configure vision explicitly only if automatic photo drafting is selected.
 
+On a Linux server, clone the repository and run `./install.sh` from its root instead; see [docs/install-linux.md](docs/install-linux.md).
+
 ## Daily workflow
 
 <span id="workflow-1"></span>
