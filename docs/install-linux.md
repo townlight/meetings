@@ -6,7 +6,7 @@ The build and run steps below were checked on Ubuntu 24.04 (64-bit x86). Other c
 
 ## What you need
 
-- A Linux server (64-bit x86) with **Docker Engine** and the **Compose plugin** (`docker compose version` must work). This repository has no Linux installer script, so install Docker yourself. On Ubuntu:
+- A Linux server (64-bit x86) with **Docker Engine** and the **Compose plugin** (`docker compose version` must work). `./install.sh` sets up Meetings but does not install Docker, so install Docker yourself first. On Ubuntu:
 
   ```bash
   sudo apt update
