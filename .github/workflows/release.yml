@@ -134,7 +134,9 @@ jobs:
 
   verify-build:
     if: github.event_name == 'push'
-    runs-on: ubuntu-latest
+    # Pin to Ubuntu 24.04 like ci.yml's verify job: ubuntu-latest now resolves
+    # to Ubuntu 26.04, which Playwright 1.59.1 (frontend lockfile) rejects.
+    runs-on: ubuntu-24.04
     needs: preflight
     defaults:
       run:

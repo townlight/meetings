@@ -43,3 +43,12 @@ def test_release_workflow_cleanroom_release_gate_contract() -> None:
     assert 'gh release delete "$GITHUB_REF_NAME" --yes' in workflow_text
     assert "find release-assets -type f -print | sort" in workflow_text
     assert 'gh release upload "$GITHUB_REF_NAME" "${release_assets[@]}" --clobber' in workflow_text
+
+
+def test_release_verify_build_pins_playwright_supported_runner() -> None:
+    workflow = _workflow()
+    jobs = workflow["jobs"]
+
+    # verify-release.sh installs Playwright 1.59.1 chromium, which does not
+    # support ubuntu26.04-x64 (what ubuntu-latest now resolves to).
+    assert jobs["verify-build"]["runs-on"] == "ubuntu-24.04"
