@@ -9,11 +9,11 @@ main,.toc a,.hero h1{overflow-wrap:anywhere}
 
 /* Townlight Open Hall documentation identity. Software adoption is separate. */
 header .brand{display:inline-flex;align-items:center;max-width:100%;flex-shrink:0}header .brand img{display:block;width:217px;max-width:100%;height:auto}
+.release-note{max-width:1240px;margin:3rem auto 0;padding:1.2rem 4vw 0;border-top:1px solid var(--line);font-size:.88rem;line-height:1.55;color:var(--muted)}.release-note p{margin:0;max-width:60rem}.release-note+footer{margin-top:1.5rem}@media print{.release-note{display:none}}
 
-pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.6rem;font-weight:600}details{margin:.5rem 0}.release-note{max-width:1240px;margin:3rem auto 0;padding:1.2rem 4vw 0;border-top:1px solid var(--line);font-size:.88rem;line-height:1.55;color:var(--muted)}.release-note p{margin:0;max-width:60rem}.release-note+footer{margin-top:1.5rem}@media print{.release-note{display:none}}
-</style></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="../index.html">Townlight</a><nav aria-label="Main"><a href="../manuals/suite.html">Suite manual</a><a href="../versions.html">Versions and candidate</a><a href="../reference/index.html">Technical reference</a></nav></header><main class="reading wrap" id="main"><h1>Townlight Permitting API reference</h1>
-<p>Windows 1.8.2.1 source API reference. Route and validation contracts are source evidence; installed acceptance is reported separately.</p>
-<p>Townlight Permitting 0.3.0+dev.2. The HTTP host is Townlight Records 1.8.0.dev3. Component package versions and the host API version are separate identities.</p>
+pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.6rem;font-weight:600}details{margin:.5rem 0}</style></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="../index.html">Townlight</a><nav aria-label="Main"><a href="../manuals/suite.html">Suite manual</a><a href="../versions.html">Versions and candidate</a><a href="../reference/index.html">Technical reference</a></nav></header><main class="reading wrap" id="main"><h1>Townlight Permitting API reference</h1>
+<p>Prepared source candidate, November 2, 2026. Unpublished source schema; no installed acceptance is claimed.</p>
+<p>Townlight Permitting 0.3.0+dev.2. The HTTP host is Townlight Records 1.8.0.dev5. Component package versions and the host API version are separate identities.</p>
 <p>Generated from the actual native inspections-preview composition without application lifespan, migrations or database/network access. It describes route and validation contracts; it does not establish endpoint behavior, individual authorization or installed acceptance. Standalone product applications have separate deployment boundaries.</p>
 <p><a href="permitting-openapi.json">Machine-readable OpenAPI schema</a> · <a href="../manuals/permitting.html">Operating manual and limits</a></p>
 <h2 id="operations">HTTP operations</h2>
@@ -906,6 +906,72 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   &quot;title&quot;: &quot;AdminUserCreateResponse&quot;
 }
 </pre></details>
+<details><summary>AdoptBudget</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;content_sha256&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;,
+      &quot;title&quot;: &quot;Content Sha256&quot;
+    },
+    &quot;packet_manifest_sha256&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;,
+      &quot;title&quot;: &quot;Packet Manifest Sha256&quot;
+    },
+    &quot;meeting_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Meeting Id&quot;
+    },
+    &quot;agenda_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Agenda Id&quot;
+    },
+    &quot;packet_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Packet Id&quot;
+    },
+    &quot;packet_approval_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Packet Approval Id&quot;
+    },
+    &quot;motion_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Motion Id&quot;
+    },
+    &quot;carried&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Carried&quot;
+    },
+    &quot;public_summary&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 4000,
+      &quot;minLength&quot;: 1,
+      &quot;pattern&quot;: &quot;\\S&quot;,
+      &quot;title&quot;: &quot;Public Summary&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;content_sha256&quot;,
+    &quot;packet_manifest_sha256&quot;,
+    &quot;meeting_id&quot;,
+    &quot;agenda_id&quot;,
+    &quot;packet_id&quot;,
+    &quot;packet_approval_id&quot;,
+    &quot;motion_id&quot;,
+    &quot;carried&quot;,
+    &quot;public_summary&quot;
+  ],
+  &quot;title&quot;: &quot;AdoptBudget&quot;
+}
+</pre></details>
 <details><summary>AgendaAssignment</summary><pre>
 {
   &quot;properties&quot;: {
@@ -1159,6 +1225,35 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   &quot;description&quot;: &quot;The adapter output that accompanies a saved inspection draft.&quot;
 }
 </pre></details>
+<details><summary>Approval</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    },
+    &quot;expected_sha256&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;,
+      &quot;title&quot;: &quot;Expected Sha256&quot;
+    },
+    &quot;confirm&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;const&quot;: true,
+      &quot;title&quot;: &quot;Confirm&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;expected_revision&quot;,
+    &quot;expected_sha256&quot;,
+    &quot;confirm&quot;
+  ],
+  &quot;title&quot;: &quot;Approval&quot;
+}
+</pre></details>
 <details><summary>ApprovalCommand</summary><pre>
 {
   &quot;properties&quot;: {
@@ -1186,11 +1281,92 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
       &quot;type&quot;: &quot;string&quot;,
       &quot;title&quot;: &quot;Approvalnote&quot;,
       &quot;default&quot;: &quot;&quot;
+    },
+    &quot;expectedResponseSha256&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Expectedresponsesha256&quot;
     }
   },
   &quot;additionalProperties&quot;: false,
   &quot;type&quot;: &quot;object&quot;,
   &quot;title&quot;: &quot;ApprovalPayload&quot;
+}
+</pre></details>
+<details><summary>ArchiveHandoff</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    },
+    &quot;expected_sha25664&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;,
+      &quot;title&quot;: &quot;Expected Sha25664&quot;
+    },
+    &quot;confirm&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;const&quot;: true,
+      &quot;title&quot;: &quot;Confirm&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;expected_revision&quot;,
+    &quot;expected_sha25664&quot;,
+    &quot;confirm&quot;
+  ],
+  &quot;title&quot;: &quot;ArchiveHandoff&quot;
+}
+</pre></details>
+<details><summary>ArchiveHandoffRead</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;records_request_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;title&quot;: &quot;Records Request Id&quot;
+    },
+    &quot;tracking&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;title&quot;: &quot;Tracking&quot;
+    },
+    &quot;attachment_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;title&quot;: &quot;Attachment Id&quot;
+    },
+    &quot;sha256&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;title&quot;: &quot;Sha256&quot;
+    },
+    &quot;size&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;title&quot;: &quot;Size&quot;
+    },
+    &quot;path&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;title&quot;: &quot;Path&quot;
+    }
+  },
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;records_request_id&quot;,
+    &quot;tracking&quot;,
+    &quot;attachment_id&quot;,
+    &quot;sha256&quot;,
+    &quot;size&quot;,
+    &quot;path&quot;
+  ],
+  &quot;title&quot;: &quot;ArchiveHandoffRead&quot;
 }
 </pre></details>
 <details><summary>ArchiveInput</summary><pre>
@@ -1374,6 +1550,95 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
     &quot;file&quot;
   ],
   &quot;title&quot;: &quot;AttachReleaseCopy&quot;
+}
+</pre></details>
+<details><summary>AttachmentRemove</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;expected_revision&quot;
+  ],
+  &quot;title&quot;: &quot;AttachmentRemove&quot;
+}
+</pre></details>
+<details><summary>AttachmentRequest</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 255,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Name&quot;
+    },
+    &quot;media_type&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 255,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Media Type&quot;
+    },
+    &quot;content_base64&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 13981016,
+      &quot;title&quot;: &quot;Content Base64&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;name&quot;,
+    &quot;media_type&quot;,
+    &quot;content_base64&quot;
+  ],
+  &quot;title&quot;: &quot;AttachmentRequest&quot;
+}
+</pre></details>
+<details><summary>AttachmentUpload</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    },
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 150,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Name&quot;
+    },
+    &quot;media_type&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 128,
+      &quot;title&quot;: &quot;Media Type&quot;
+    },
+    &quot;content_base64&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 13981016,
+      &quot;title&quot;: &quot;Content Base64&quot;
+    },
+    &quot;public&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Public&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;expected_revision&quot;,
+    &quot;name&quot;,
+    &quot;media_type&quot;,
+    &quot;content_base64&quot;,
+    &quot;public&quot;
+  ],
+  &quot;title&quot;: &quot;AttachmentUpload&quot;
 }
 </pre></details>
 <details><summary>AttendanceInput</summary><pre>
@@ -1712,6 +1977,86 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   &quot;title&quot;: &quot;Body_upload_file_datasources_upload_post&quot;
 }
 </pre></details>
+<details><summary>Booking</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;resource_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Resource Id&quot;
+    },
+    &quot;household_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Household Id&quot;
+    },
+    &quot;expected_resource_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Resource Revision&quot;
+    },
+    &quot;occurrences&quot;: {
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/components/schemas/Window&quot;
+      },
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;maxItems&quot;: 52,
+      &quot;minItems&quot;: 1,
+      &quot;title&quot;: &quot;Occurrences&quot;
+    },
+    &quot;purpose&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 2000,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Purpose&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;resource_id&quot;,
+    &quot;household_id&quot;,
+    &quot;expected_resource_revision&quot;,
+    &quot;occurrences&quot;,
+    &quot;purpose&quot;
+  ],
+  &quot;title&quot;: &quot;Booking&quot;
+}
+</pre></details>
+<details><summary>BookingTransition</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    },
+    &quot;reason&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 5000,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Reason&quot;
+    },
+    &quot;state&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;confirmed&quot;,
+        &quot;rejected&quot;,
+        &quot;cancelled&quot;
+      ],
+      &quot;title&quot;: &quot;State&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;expected_revision&quot;,
+    &quot;reason&quot;,
+    &quot;state&quot;
+  ],
+  &quot;title&quot;: &quot;BookingTransition&quot;
+}
+</pre></details>
 <details><summary>CalculateDeadlineCommand</summary><pre>
 {
   &quot;properties&quot;: {
@@ -1769,6 +2114,83 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
     &quot;deadlineBasis&quot;
   ],
   &quot;title&quot;: &quot;CalculateDeadlinePayload&quot;
+}
+</pre></details>
+<details><summary>CatalogEdit</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    },
+    &quot;payload&quot;: {
+      &quot;additionalProperties&quot;: true,
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;title&quot;: &quot;Payload&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;expected_revision&quot;,
+    &quot;payload&quot;
+  ],
+  &quot;title&quot;: &quot;CatalogEdit&quot;
+}
+</pre></details>
+<details><summary>CatalogSave</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;payload&quot;: {
+      &quot;additionalProperties&quot;: true,
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;title&quot;: &quot;Payload&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;payload&quot;
+  ],
+  &quot;title&quot;: &quot;CatalogSave&quot;
+}
+</pre></details>
+<details><summary>CategorySave</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;code&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 64,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Code&quot;
+    },
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 255,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Name&quot;
+    },
+    &quot;department&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 255,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Department&quot;
+    },
+    &quot;active&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Active&quot;,
+      &quot;default&quot;: true
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;code&quot;,
+    &quot;name&quot;,
+    &quot;department&quot;
+  ],
+  &quot;title&quot;: &quot;CategorySave&quot;
 }
 </pre></details>
 <details><summary>ChapterCreate</summary><pre>
@@ -2228,6 +2650,33 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   &quot;title&quot;: &quot;ClarificationPayload&quot;
 }
 </pre></details>
+<details><summary>ClerkCatalogInput</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;query&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 255,
+      &quot;title&quot;: &quot;Query&quot;,
+      &quot;default&quot;: &quot;&quot;
+    },
+    &quot;meeting_id&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;uuid&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Meeting Id&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;title&quot;: &quot;ClerkCatalogInput&quot;
+}
+</pre></details>
 <details><summary>Closeout</summary><pre>
 {
   &quot;properties&quot;: {
@@ -2305,6 +2754,42 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
     &quot;is_current&quot;
   ],
   &quot;title&quot;: &quot;Closeout&quot;
+}
+</pre></details>
+<details><summary>Closure</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;starts_at&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;,
+      &quot;title&quot;: &quot;Starts At&quot;
+    },
+    &quot;ends_at&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;,
+      &quot;title&quot;: &quot;Ends At&quot;
+    },
+    &quot;reason&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 5000,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Reason&quot;
+    },
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;starts_at&quot;,
+    &quot;ends_at&quot;,
+    &quot;reason&quot;,
+    &quot;expected_revision&quot;
+  ],
+  &quot;title&quot;: &quot;Closure&quot;
 }
 </pre></details>
 <details><summary>CodeContext</summary><pre>
@@ -2475,6 +2960,96 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
     &quot;query&quot;
   ],
   &quot;title&quot;: &quot;ConnectionSearch&quot;
+}
+</pre></details>
+<details><summary>CouncilApproval</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;preview_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Preview Id&quot;
+    },
+    &quot;manifest_sha256&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;,
+      &quot;title&quot;: &quot;Manifest Sha256&quot;
+    },
+    &quot;public_confirmed&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Public Confirmed&quot;,
+      &quot;default&quot;: false
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;preview_id&quot;,
+    &quot;manifest_sha256&quot;
+  ],
+  &quot;title&quot;: &quot;CouncilApproval&quot;
+}
+</pre></details>
+<details><summary>CouncilPreview</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;audience&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;staff&quot;,
+        &quot;public&quot;
+      ],
+      &quot;title&quot;: &quot;Audience&quot;
+    },
+    &quot;agenda_item_ids&quot;: {
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;format&quot;: &quot;uuid&quot;
+      },
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;maxItems&quot;: 500,
+      &quot;title&quot;: &quot;Agenda Item Ids&quot;
+    },
+    &quot;source_indexes&quot;: {
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;integer&quot;
+      },
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;maxItems&quot;: 100,
+      &quot;title&quot;: &quot;Source Indexes&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;audience&quot;
+  ],
+  &quot;title&quot;: &quot;CouncilPreview&quot;
+}
+</pre></details>
+<details><summary>CouncilSourceInput</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;file_name&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 230,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;File Name&quot;
+    },
+    &quot;content_base64&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 11184812,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Content Base64&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;file_name&quot;,
+    &quot;content_base64&quot;
+  ],
+  &quot;title&quot;: &quot;CouncilSourceInput&quot;
 }
 </pre></details>
 <details><summary>CoverageGapResponse</summary><pre>
@@ -3486,6 +4061,76 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   &quot;title&quot;: &quot;DocumentRead&quot;
 }
 </pre></details>
+<details><summary>Draft</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;title&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 512,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Title&quot;
+    },
+    &quot;body&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 100000,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Body&quot;
+    },
+    &quot;kind&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;meeting_summary&quot;,
+        &quot;ordinance_explainer&quot;,
+        &quot;announcement&quot;,
+        &quot;faq&quot;,
+        &quot;newsletter&quot;
+      ],
+      &quot;title&quot;: &quot;Kind&quot;
+    },
+    &quot;language&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 16,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Language&quot;,
+      &quot;default&quot;: &quot;en&quot;
+    },
+    &quot;sources&quot;: {
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/components/schemas/SourceSelector&quot;
+      },
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;maxItems&quot;: 50,
+      &quot;minItems&quot;: 0,
+      &quot;title&quot;: &quot;Sources&quot;
+    },
+    &quot;access_reviewed&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Access Reviewed&quot;,
+      &quot;default&quot;: false
+    },
+    &quot;translation_provenance&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;additionalProperties&quot;: true,
+          &quot;type&quot;: &quot;object&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Translation Provenance&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;title&quot;,
+    &quot;body&quot;,
+    &quot;kind&quot;
+  ],
+  &quot;title&quot;: &quot;Draft&quot;
+}
+</pre></details>
 <details><summary>DraftCommand</summary><pre>
 {
   &quot;properties&quot;: {
@@ -3546,6 +4191,18 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
       &quot;type&quot;: &quot;string&quot;,
       &quot;title&quot;: &quot;Citation&quot;,
       &quot;default&quot;: &quot;&quot;
+    },
+    &quot;expectedResponseSha256&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Expectedresponsesha256&quot;
     }
   },
   &quot;additionalProperties&quot;: false,
@@ -3554,6 +4211,65 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
     &quot;responseDraft&quot;
   ],
   &quot;title&quot;: &quot;DraftPayload&quot;
+}
+</pre></details>
+<details><summary>EmailSettingsPayload</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;enabled&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Enabled&quot;
+    },
+    &quot;host&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 255,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Host&quot;
+    },
+    &quot;port&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;maximum&quot;: 65535.0,
+      &quot;minimum&quot;: 1.0,
+      &quot;title&quot;: &quot;Port&quot;
+    },
+    &quot;sender&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 254,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Sender&quot;
+    },
+    &quot;username&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;title&quot;: &quot;Username&quot;,
+      &quot;default&quot;: &quot;&quot;
+    },
+    &quot;password&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;maxLength&quot;: 2048
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Password&quot;
+    },
+    &quot;clear_password&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Clear Password&quot;,
+      &quot;default&quot;: false
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;enabled&quot;,
+    &quot;host&quot;,
+    &quot;port&quot;,
+    &quot;sender&quot;
+  ],
+  &quot;title&quot;: &quot;EmailSettingsPayload&quot;
 }
 </pre></details>
 <details><summary>ErrorModel</summary><pre>
@@ -4240,6 +4956,55 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   },
   &quot;type&quot;: &quot;object&quot;,
   &quot;title&quot;: &quot;ExemptionRuleUpdate&quot;
+}
+</pre></details>
+<details><summary>ExportPayload</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;format&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;csv&quot;,
+        &quot;json&quot;
+      ],
+      &quot;title&quot;: &quot;Format&quot;
+    },
+    &quot;department&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;maxLength&quot;: 255
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Department&quot;
+    },
+    &quot;state&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;maxLength&quot;: 255
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;State&quot;
+    },
+    &quot;include_contact&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Include Contact&quot;,
+      &quot;default&quot;: false
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;format&quot;
+  ],
+  &quot;title&quot;: &quot;ExportPayload&quot;
 }
 </pre></details>
 <details><summary>ExportReceipt</summary><pre>
@@ -4950,6 +5715,181 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   &quot;title&quot;: &quot;GeneratedDraft&quot;
 }
 </pre></details>
+<details><summary>GrantCaseAssign</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;user_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;User Id&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;user_id&quot;
+  ],
+  &quot;title&quot;: &quot;GrantCaseAssign&quot;
+}
+</pre></details>
+<details><summary>GrantCaseAward</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;award_reference&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 128,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Award Reference&quot;
+    },
+    &quot;award_amount_cents&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;maximum&quot;: 9007199254740991.0,
+      &quot;minimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Award Amount Cents&quot;
+    },
+    &quot;report_due&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;,
+      &quot;title&quot;: &quot;Report Due&quot;
+    },
+    &quot;reporting_frequency&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;monthly&quot;,
+        &quot;quarterly&quot;,
+        &quot;annual&quot;
+      ],
+      &quot;title&quot;: &quot;Reporting Frequency&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;award_reference&quot;,
+    &quot;award_amount_cents&quot;,
+    &quot;report_due&quot;,
+    &quot;reporting_frequency&quot;
+  ],
+  &quot;title&quot;: &quot;GrantCaseAward&quot;
+}
+</pre></details>
+<details><summary>GrantCaseCreate</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;title&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 255,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Title&quot;
+    },
+    &quot;funding_area&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 128,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Funding Area&quot;
+    },
+    &quot;deadline&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date&quot;,
+      &quot;title&quot;: &quot;Deadline&quot;
+    },
+    &quot;project_name&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 255,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Project Name&quot;
+    },
+    &quot;city_need&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 4000,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;City Need&quot;
+    },
+    &quot;budget_revision_id&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;uuid&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Budget Revision Id&quot;
+    },
+    &quot;contract_id&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;uuid&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Contract Id&quot;
+    },
+    &quot;records_request_id&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;uuid&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Records Request Id&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;title&quot;,
+    &quot;funding_area&quot;,
+    &quot;deadline&quot;,
+    &quot;project_name&quot;,
+    &quot;city_need&quot;
+  ],
+  &quot;title&quot;: &quot;GrantCaseCreate&quot;
+}
+</pre></details>
+<details><summary>GrantCaseReport</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;note&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 4000,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Note&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;note&quot;
+  ],
+  &quot;title&quot;: &quot;GrantCaseReport&quot;
+}
+</pre></details>
+<details><summary>GrantCaseReview</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;note&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 4000,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Note&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;note&quot;
+  ],
+  &quot;title&quot;: &quot;GrantCaseReview&quot;
+}
+</pre></details>
 <details><summary>HTTPValidationError</summary><pre>
 {
   &quot;properties&quot;: {
@@ -4980,6 +5920,23 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
     &quot;request_id&quot;
   ],
   &quot;title&quot;: &quot;Handoff&quot;
+}
+</pre></details>
+<details><summary>HouseholdSave</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;payload&quot;: {
+      &quot;additionalProperties&quot;: true,
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;title&quot;: &quot;Payload&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;payload&quot;
+  ],
+  &quot;title&quot;: &quot;HouseholdSave&quot;
 }
 </pre></details>
 <details><summary>ImportBundleCreate</summary><pre>
@@ -5757,6 +6714,45 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   &quot;title&quot;: &quot;InterviewResponse&quot;
 }
 </pre></details>
+<details><summary>MaintenanceCreate</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;command_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Command Id&quot;
+    },
+    &quot;category&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 64,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Category&quot;
+    },
+    &quot;description&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 8000,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Description&quot;
+    },
+    &quot;contact&quot;: {
+      &quot;additionalProperties&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      },
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;title&quot;: &quot;Contact&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;command_id&quot;,
+    &quot;category&quot;,
+    &quot;description&quot;
+  ],
+  &quot;title&quot;: &quot;MaintenanceCreate&quot;,
+  &quot;description&quot;: &quot;Strict payload for creating a linked maintenance request.&quot;
+}
+</pre></details>
 <details><summary>ManagedFileReceipt</summary><pre>
 {
   &quot;properties&quot;: {
@@ -5783,7 +6779,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
     },
     &quot;size_bytes&quot;: {
       &quot;type&quot;: &quot;integer&quot;,
-      &quot;maximum&quot;: 2147483647.0,
+      &quot;maximum&quot;: 68719476736.0,
       &quot;minimum&quot;: 0.0,
       &quot;title&quot;: &quot;Size Bytes&quot;
     }
@@ -5824,6 +6820,15 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
       &quot;type&quot;: &quot;integer&quot;,
       &quot;minimum&quot;: 0.0,
       &quot;title&quot;: &quot;Size Bytes&quot;
+    },
+    &quot;packet_access&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;staff_only&quot;,
+        &quot;public_candidate&quot;
+      ],
+      &quot;title&quot;: &quot;Packet Access&quot;,
+      &quot;default&quot;: &quot;staff_only&quot;
     }
   },
   &quot;additionalProperties&quot;: false,
@@ -6716,6 +7721,18 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
         }
       ],
       &quot;title&quot;: &quot;Seconded By&quot;
+    },
+    &quot;agenda_item_id&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;uuid&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Agenda Item Id&quot;
     }
   },
   &quot;additionalProperties&quot;: false,
@@ -7640,6 +8657,35 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   &quot;title&quot;: &quot;Packet&quot;
 }
 </pre></details>
+<details><summary>PacketApproval</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;packet_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Packet Id&quot;
+    },
+    &quot;approval_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Approval Id&quot;
+    },
+    &quot;expected_manifest_sha256&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;,
+      &quot;title&quot;: &quot;Expected Manifest Sha256&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;packet_id&quot;,
+    &quot;approval_id&quot;,
+    &quot;expected_manifest_sha256&quot;
+  ],
+  &quot;title&quot;: &quot;PacketApproval&quot;
+}
+</pre></details>
 <details><summary>PacketInput</summary><pre>
 {
   &quot;properties&quot;: {
@@ -7649,14 +8695,54 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
         &quot;format&quot;: &quot;uuid&quot;
       },
       &quot;type&quot;: &quot;array&quot;,
+      &quot;maxItems&quot;: 500,
+      &quot;minItems&quot;: 1,
       &quot;title&quot;: &quot;Agenda Item Ids&quot;
+    },
+    &quot;public_agenda_ids&quot;: {
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;format&quot;: &quot;uuid&quot;
+      },
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;maxItems&quot;: 500,
+      &quot;title&quot;: &quot;Public Agenda Ids&quot;
     },
     &quot;source_files&quot;: {
       &quot;items&quot;: {
         &quot;$ref&quot;: &quot;#/components/schemas/ManagedSource&quot;
       },
       &quot;type&quot;: &quot;array&quot;,
+      &quot;maxItems&quot;: 100,
       &quot;title&quot;: &quot;Source Files&quot;
+    },
+    &quot;uploaded_sources&quot;: {
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/components/schemas/UploadedCouncilSource&quot;
+      },
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;maxItems&quot;: 100,
+      &quot;title&quot;: &quot;Uploaded Sources&quot;
+    },
+    &quot;prior_packet_id&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;uuid&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Prior Packet Id&quot;
+    },
+    &quot;retained_source_indexes&quot;: {
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;integer&quot;
+      },
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;maxItems&quot;: 100,
+      &quot;title&quot;: &quot;Retained Source Indexes&quot;
     }
   },
   &quot;additionalProperties&quot;: false,
@@ -7665,6 +8751,52 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
     &quot;agenda_item_ids&quot;
   ],
   &quot;title&quot;: &quot;PacketInput&quot;
+}
+</pre></details>
+<details><summary>ParticipantEdit</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    },
+    &quot;payload&quot;: {
+      &quot;additionalProperties&quot;: true,
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;title&quot;: &quot;Payload&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;expected_revision&quot;,
+    &quot;payload&quot;
+  ],
+  &quot;title&quot;: &quot;ParticipantEdit&quot;
+}
+</pre></details>
+<details><summary>ParticipantSave</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;household_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Household Id&quot;
+    },
+    &quot;payload&quot;: {
+      &quot;additionalProperties&quot;: true,
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;title&quot;: &quot;Payload&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;household_id&quot;,
+    &quot;payload&quot;
+  ],
+  &quot;title&quot;: &quot;ParticipantSave&quot;
 }
 </pre></details>
 <details><summary>Pathway</summary><pre>
@@ -7748,6 +8880,70 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
     &quot;citation&quot;
   ],
   &quot;title&quot;: &quot;PathwayStep&quot;
+}
+</pre></details>
+<details><summary>Payment</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;amount_cents&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Amount Cents&quot;
+    },
+    &quot;reference&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 255,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Reference&quot;
+    },
+    &quot;idempotency_key&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 255,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Idempotency Key&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;amount_cents&quot;,
+    &quot;reference&quot;,
+    &quot;idempotency_key&quot;
+  ],
+  &quot;title&quot;: &quot;Payment&quot;
+}
+</pre></details>
+<details><summary>PaymentSettingsBody</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;enabled&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Enabled&quot;
+    },
+    &quot;secret_key&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;maxLength&quot;: 512
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Secret Key&quot;
+    },
+    &quot;clear_secret&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Clear Secret&quot;,
+      &quot;default&quot;: false
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;enabled&quot;
+  ],
+  &quot;title&quot;: &quot;PaymentSettingsBody&quot;
 }
 </pre></details>
 <details><summary>PlainLanguageSummaryCreate</summary><pre>
@@ -7866,6 +9062,28 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
     &quot;kind&quot;
   ],
   &quot;title&quot;: &quot;PrepareArtifact&quot;
+}
+</pre></details>
+<details><summary>PreviewRequest</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;agreement_ids&quot;: {
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;format&quot;: &quot;uuid&quot;
+      },
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;maxItems&quot;: 500,
+      &quot;minItems&quot;: 1,
+      &quot;title&quot;: &quot;Agreement Ids&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;agreement_ids&quot;
+  ],
+  &quot;title&quot;: &quot;PreviewRequest&quot;
 }
 </pre></details>
 <details><summary>Proof</summary><pre>
@@ -8242,6 +9460,84 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   &quot;title&quot;: &quot;PublicationView&quot;
 }
 </pre></details>
+<details><summary>Publish</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Id&quot;
+    },
+    &quot;expected_sha256&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;,
+      &quot;title&quot;: &quot;Expected Sha256&quot;
+    },
+    &quot;confirm&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Confirm&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;id&quot;,
+    &quot;expected_sha256&quot;,
+    &quot;confirm&quot;
+  ],
+  &quot;title&quot;: &quot;Publish&quot;
+}
+</pre></details>
+<details><summary>PublishBudget</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;content_sha256&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;,
+      &quot;title&quot;: &quot;Content Sha256&quot;
+    },
+    &quot;confirm&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Confirm&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;content_sha256&quot;,
+    &quot;confirm&quot;
+  ],
+  &quot;title&quot;: &quot;PublishBudget&quot;
+}
+</pre></details>
+<details><summary>PublishRequest</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Id&quot;
+    },
+    &quot;expected_sha256&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;,
+      &quot;title&quot;: &quot;Expected Sha256&quot;
+    },
+    &quot;confirm&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Confirm&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;id&quot;,
+    &quot;expected_sha256&quot;,
+    &quot;confirm&quot;
+  ],
+  &quot;title&quot;: &quot;PublishRequest&quot;
+}
+</pre></details>
 <details><summary>PublishingPlan</summary><pre>
 {
   &quot;properties&quot;: {
@@ -8376,6 +9672,122 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   ],
   &quot;title&quot;: &quot;QuestionAnswerRequest&quot;,
   &quot;description&quot;: &quot;Request body for citation-grounded code Q&amp;A.&quot;
+}
+</pre></details>
+<details><summary>ReasonRevision</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    },
+    &quot;reason&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 5000,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Reason&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;expected_revision&quot;,
+    &quot;reason&quot;
+  ],
+  &quot;title&quot;: &quot;ReasonRevision&quot;
+}
+</pre></details>
+<details><summary>RecordLink</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;kind&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;parcel&quot;,
+        &quot;permit&quot;,
+        &quot;inspection&quot;
+      ],
+      &quot;title&quot;: &quot;Kind&quot;
+    },
+    &quot;identifier&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 255,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Identifier&quot;
+    },
+    &quot;jurisdiction&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;maxLength&quot;: 255
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Jurisdiction&quot;
+    },
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    },
+    &quot;confirm&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;const&quot;: true,
+      &quot;title&quot;: &quot;Confirm&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;kind&quot;,
+    &quot;identifier&quot;,
+    &quot;expected_revision&quot;,
+    &quot;confirm&quot;
+  ],
+  &quot;title&quot;: &quot;RecordLink&quot;
+}
+</pre></details>
+<details><summary>RecordLookup</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;kind&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;parcel&quot;,
+        &quot;permit&quot;,
+        &quot;inspection&quot;
+      ],
+      &quot;title&quot;: &quot;Kind&quot;
+    },
+    &quot;identifier&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 255,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Identifier&quot;
+    },
+    &quot;jurisdiction&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;maxLength&quot;: 255
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Jurisdiction&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;kind&quot;,
+    &quot;identifier&quot;
+  ],
+  &quot;title&quot;: &quot;RecordLookup&quot;
 }
 </pre></details>
 <details><summary>RecordsDocumentView</summary><pre>
@@ -8837,6 +10249,72 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
     &quot;created_at_unix_seconds&quot;
   ],
   &quot;title&quot;: &quot;RecordsView&quot;
+}
+</pre></details>
+<details><summary>Refund</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;payment_ledger_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Payment Ledger Id&quot;
+    },
+    &quot;amount_cents&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Amount Cents&quot;
+    },
+    &quot;reason&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 255,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Reason&quot;
+    },
+    &quot;command_key&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 255,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Command Key&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;payment_ledger_id&quot;,
+    &quot;amount_cents&quot;,
+    &quot;reason&quot;,
+    &quot;command_key&quot;
+  ],
+  &quot;title&quot;: &quot;Refund&quot;
+}
+</pre></details>
+<details><summary>Registration</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;session_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Session Id&quot;
+    },
+    &quot;participant_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Participant Id&quot;
+    },
+    &quot;expected_session_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Session Revision&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;session_id&quot;,
+    &quot;participant_id&quot;,
+    &quot;expected_session_revision&quot;
+  ],
+  &quot;title&quot;: &quot;Registration&quot;
 }
 </pre></details>
 <details><summary>ReleasePackageView</summary><pre>
@@ -9582,6 +11060,42 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   &quot;title&quot;: &quot;RequirementBundle&quot;
 }
 </pre></details>
+<details><summary>Reschedule</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    },
+    &quot;reason&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 5000,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Reason&quot;
+    },
+    &quot;starts_at&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;,
+      &quot;title&quot;: &quot;Starts At&quot;
+    },
+    &quot;ends_at&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;,
+      &quot;title&quot;: &quot;Ends At&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;expected_revision&quot;,
+    &quot;reason&quot;,
+    &quot;starts_at&quot;,
+    &quot;ends_at&quot;
+  ],
+  &quot;title&quot;: &quot;Reschedule&quot;
+}
+</pre></details>
 <details><summary>ResponseLetterCreate</summary><pre>
 {
   &quot;properties&quot;: {
@@ -9766,6 +11280,29 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   &quot;title&quot;: &quot;ReviewInput&quot;
 }
 </pre></details>
+<details><summary>ReviewPayload</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;content_sha256&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 64,
+      &quot;minLength&quot;: 64,
+      &quot;title&quot;: &quot;Content Sha256&quot;
+    },
+    &quot;confirmed&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Confirmed&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;content_sha256&quot;,
+    &quot;confirmed&quot;
+  ],
+  &quot;title&quot;: &quot;ReviewPayload&quot;
+}
+</pre></details>
 <details><summary>Revision</summary><pre>
 {
   &quot;properties&quot;: {
@@ -9785,6 +11322,82 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
     &quot;document&quot;
   ],
   &quot;title&quot;: &quot;Revision&quot;
+}
+</pre></details>
+<details><summary>RevisionDraft</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;title&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 512,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Title&quot;
+    },
+    &quot;body&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 100000,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Body&quot;
+    },
+    &quot;kind&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;meeting_summary&quot;,
+        &quot;ordinance_explainer&quot;,
+        &quot;announcement&quot;,
+        &quot;faq&quot;,
+        &quot;newsletter&quot;
+      ],
+      &quot;title&quot;: &quot;Kind&quot;
+    },
+    &quot;language&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 16,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Language&quot;,
+      &quot;default&quot;: &quot;en&quot;
+    },
+    &quot;sources&quot;: {
+      &quot;items&quot;: {
+        &quot;$ref&quot;: &quot;#/components/schemas/SourceSelector&quot;
+      },
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;maxItems&quot;: 50,
+      &quot;minItems&quot;: 0,
+      &quot;title&quot;: &quot;Sources&quot;
+    },
+    &quot;access_reviewed&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Access Reviewed&quot;,
+      &quot;default&quot;: false
+    },
+    &quot;translation_provenance&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;additionalProperties&quot;: true,
+          &quot;type&quot;: &quot;object&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Translation Provenance&quot;
+    },
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;title&quot;,
+    &quot;body&quot;,
+    &quot;kind&quot;,
+    &quot;expected_revision&quot;
+  ],
+  &quot;title&quot;: &quot;RevisionDraft&quot;
 }
 </pre></details>
 <details><summary>RewriteInput</summary><pre>
@@ -10136,6 +11749,65 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
     &quot;ai_outcome&quot;
   ],
   &quot;title&quot;: &quot;SaveReview&quot;
+}
+</pre></details>
+<details><summary>Schedule</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    },
+    &quot;expected_sha256&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;,
+      &quot;title&quot;: &quot;Expected Sha256&quot;
+    },
+    &quot;confirm&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;const&quot;: true,
+      &quot;title&quot;: &quot;Confirm&quot;
+    },
+    &quot;due_at&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;,
+      &quot;title&quot;: &quot;Due At&quot;
+    },
+    &quot;channels&quot;: {
+      &quot;items&quot;: {
+        &quot;type&quot;: &quot;string&quot;,
+        &quot;enum&quot;: [
+          &quot;website&quot;,
+          &quot;email&quot;
+        ]
+      },
+      &quot;type&quot;: &quot;array&quot;,
+      &quot;maxItems&quot;: 2,
+      &quot;minItems&quot;: 1,
+      &quot;title&quot;: &quot;Channels&quot;
+    },
+    &quot;action&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;publish&quot;,
+        &quot;correct&quot;,
+        &quot;withdraw&quot;
+      ],
+      &quot;title&quot;: &quot;Action&quot;,
+      &quot;default&quot;: &quot;publish&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;expected_revision&quot;,
+    &quot;expected_sha256&quot;,
+    &quot;confirm&quot;,
+    &quot;due_at&quot;,
+    &quot;channels&quot;
+  ],
+  &quot;title&quot;: &quot;Schedule&quot;
 }
 </pre></details>
 <details><summary>SearchFilterOptions</summary><pre>
@@ -11032,6 +12704,349 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   &quot;title&quot;: &quot;ServiceAccountUpdate&quot;
 }
 </pre></details>
+<details><summary>ServiceRequestAttachment</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    },
+    &quot;name&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 255,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Name&quot;
+    },
+    &quot;media_type&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 127,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Media Type&quot;
+    },
+    &quot;content_base64&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 13981016,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Content Base64&quot;
+    },
+    &quot;public&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Public&quot;,
+      &quot;default&quot;: false
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;expected_revision&quot;,
+    &quot;name&quot;,
+    &quot;media_type&quot;,
+    &quot;content_base64&quot;
+  ],
+  &quot;title&quot;: &quot;ServiceRequestAttachment&quot;
+}
+</pre></details>
+<details><summary>ServiceRequestComment</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    },
+    &quot;message&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 10000,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Message&quot;
+    },
+    &quot;public&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Public&quot;,
+      &quot;default&quot;: false
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;expected_revision&quot;,
+    &quot;message&quot;
+  ],
+  &quot;title&quot;: &quot;ServiceRequestComment&quot;
+}
+</pre></details>
+<details><summary>ServiceRequestCreate</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;category&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 64,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Category&quot;
+    },
+    &quot;description&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 8000,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Description&quot;
+    },
+    &quot;location&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 1000,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Location&quot;
+    },
+    &quot;contact&quot;: {
+      &quot;additionalProperties&quot;: {
+        &quot;type&quot;: &quot;string&quot;
+      },
+      &quot;type&quot;: &quot;object&quot;,
+      &quot;title&quot;: &quot;Contact&quot;
+    },
+    &quot;resident_token&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 128,
+      &quot;minLength&quot;: 32,
+      &quot;title&quot;: &quot;Resident Token&quot;
+    },
+    &quot;idempotency_key&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 128,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Idempotency Key&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;category&quot;,
+    &quot;description&quot;,
+    &quot;location&quot;,
+    &quot;contact&quot;,
+    &quot;resident_token&quot;,
+    &quot;idempotency_key&quot;
+  ],
+  &quot;title&quot;: &quot;ServiceRequestCreate&quot;
+}
+</pre></details>
+<details><summary>ServiceRequestTransition</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    },
+    &quot;target&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 32,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Target&quot;
+    },
+    &quot;reason&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 10000,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Reason&quot;
+    },
+    &quot;department&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;maxLength&quot;: 255,
+          &quot;minLength&quot;: 1
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Department&quot;
+    },
+    &quot;assignee&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;maxLength&quot;: 255,
+          &quot;minLength&quot;: 1
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Assignee&quot;
+    },
+    &quot;priority&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;enum&quot;: [
+            &quot;low&quot;,
+            &quot;normal&quot;,
+            &quot;high&quot;,
+            &quot;urgent&quot;
+          ]
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Priority&quot;
+    },
+    &quot;due_at&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;date-time&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Due At&quot;
+    },
+    &quot;duplicate_of&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;uuid&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Duplicate Of&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;expected_revision&quot;,
+    &quot;target&quot;,
+    &quot;reason&quot;
+  ],
+  &quot;title&quot;: &quot;ServiceRequestTransition&quot;
+}
+</pre></details>
+<details><summary>SessionCreate</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;program_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Program Id&quot;
+    },
+    &quot;starts_at&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;,
+      &quot;title&quot;: &quot;Starts At&quot;
+    },
+    &quot;ends_at&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;,
+      &quot;title&quot;: &quot;Ends At&quot;
+    },
+    &quot;capacity&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;maximum&quot;: 100000.0,
+      &quot;minimum&quot;: 1.0,
+      &quot;title&quot;: &quot;Capacity&quot;
+    },
+    &quot;fee_cents&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;minimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Fee Cents&quot;
+    },
+    &quot;currency&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 3,
+      &quot;minLength&quot;: 3,
+      &quot;title&quot;: &quot;Currency&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;program_id&quot;,
+    &quot;starts_at&quot;,
+    &quot;ends_at&quot;,
+    &quot;capacity&quot;,
+    &quot;fee_cents&quot;,
+    &quot;currency&quot;
+  ],
+  &quot;title&quot;: &quot;SessionCreate&quot;
+}
+</pre></details>
+<details><summary>SessionEdit</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    },
+    &quot;capacity&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;integer&quot;,
+          &quot;maximum&quot;: 100000.0,
+          &quot;minimum&quot;: 1.0
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Capacity&quot;
+    },
+    &quot;state&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;enum&quot;: [
+            &quot;open&quot;,
+            &quot;closed&quot;,
+            &quot;cancelled&quot;
+          ]
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;State&quot;
+    },
+    &quot;starts_at&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;date-time&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Starts At&quot;
+    },
+    &quot;ends_at&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;format&quot;: &quot;date-time&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Ends At&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;expected_revision&quot;
+  ],
+  &quot;title&quot;: &quot;SessionEdit&quot;
+}
+</pre></details>
 <details><summary>SignedAgreement</summary><pre>
 {
   &quot;properties&quot;: {
@@ -11296,6 +13311,36 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
     &quot;text&quot;
   ],
   &quot;title&quot;: &quot;SourceInput&quot;
+}
+</pre></details>
+<details><summary>SourceSelector</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;kind&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;meetings&quot;,
+        &quot;code&quot;,
+        &quot;notice&quot;,
+        &quot;311&quot;,
+        &quot;parks&quot;
+      ],
+      &quot;title&quot;: &quot;Kind&quot;
+    },
+    &quot;id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 200,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Id&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;kind&quot;,
+    &quot;id&quot;
+  ],
+  &quot;title&quot;: &quot;SourceSelector&quot;
 }
 </pre></details>
 <details><summary>SourceSnapshot</summary><pre>
@@ -12074,6 +14119,32 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   &quot;title&quot;: &quot;TranscriptInput&quot;
 }
 </pre></details>
+<details><summary>UploadedCouncilSource</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;upload_id&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;uuid&quot;,
+      &quot;title&quot;: &quot;Upload Id&quot;
+    },
+    &quot;packet_access&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;staff_only&quot;,
+        &quot;public_candidate&quot;
+      ],
+      &quot;title&quot;: &quot;Packet Access&quot;,
+      &quot;default&quot;: &quot;staff_only&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;upload_id&quot;
+  ],
+  &quot;title&quot;: &quot;UploadedCouncilSource&quot;
+}
+</pre></details>
 <details><summary>UserRead</summary><pre>
 {
   &quot;properties&quot;: {
@@ -12404,6 +14475,61 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   &quot;title&quot;: &quot;VoteInput&quot;
 }
 </pre></details>
+<details><summary>Window</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;starts_at&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;,
+      &quot;title&quot;: &quot;Starts At&quot;
+    },
+    &quot;ends_at&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;format&quot;: &quot;date-time&quot;,
+      &quot;title&quot;: &quot;Ends At&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;starts_at&quot;,
+    &quot;ends_at&quot;
+  ],
+  &quot;title&quot;: &quot;Window&quot;
+}
+</pre></details>
+<details><summary>WithdrawRequest</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;confirm&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Confirm&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;confirm&quot;
+  ],
+  &quot;title&quot;: &quot;WithdrawRequest&quot;
+}
+</pre></details>
+<details><summary>Withdrawal</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;confirm&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Confirm&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;confirm&quot;
+  ],
+  &quot;title&quot;: &quot;Withdrawal&quot;
+}
+</pre></details>
 <details><summary>_ParcelLookupIn</summary><pre>
 {
   &quot;properties&quot;: {
@@ -12515,6 +14641,84 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   &quot;title&quot;: &quot;Selection&quot;
 }
 </pre></details>
+<details><summary>townlight_runtime__budget_staff__ImportPayload</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;fiscal_year&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;maximum&quot;: 2200.0,
+      &quot;minimum&quot;: 1900.0,
+      &quot;title&quot;: &quot;Fiscal Year&quot;
+    },
+    &quot;csv_text&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 1048576,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Csv Text&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;fiscal_year&quot;,
+    &quot;csv_text&quot;
+  ],
+  &quot;title&quot;: &quot;ImportPayload&quot;
+}
+</pre></details>
+<details><summary>townlight_runtime__communications_records__RecordsRequest</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    },
+    &quot;expected_sha256&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;,
+      &quot;title&quot;: &quot;Expected Sha256&quot;
+    },
+    &quot;confirm&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;const&quot;: true,
+      &quot;title&quot;: &quot;Confirm&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;expected_revision&quot;,
+    &quot;expected_sha256&quot;,
+    &quot;confirm&quot;
+  ],
+  &quot;title&quot;: &quot;RecordsRequest&quot;
+}
+</pre></details>
+<details><summary>townlight_runtime__communications_schemas__Review</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    },
+    &quot;note&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 5000,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Note&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;expected_revision&quot;,
+    &quot;note&quot;
+  ],
+  &quot;title&quot;: &quot;Review&quot;
+}
+</pre></details>
 <details><summary>townlight_runtime__inspections_bridge__Search</summary><pre>
 {
   &quot;properties&quot;: {
@@ -12561,6 +14765,35 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
     &quot;note&quot;
   ],
   &quot;title&quot;: &quot;Review&quot;
+}
+</pre></details>
+<details><summary>townlight_runtime__parks_records__RecordsRequest</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;confirm&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;const&quot;: true,
+      &quot;title&quot;: &quot;Confirm&quot;
+    },
+    &quot;expected_revision&quot;: {
+      &quot;type&quot;: &quot;integer&quot;,
+      &quot;exclusiveMinimum&quot;: 0.0,
+      &quot;title&quot;: &quot;Expected Revision&quot;
+    },
+    &quot;expected_sha256&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;,
+      &quot;title&quot;: &quot;Expected Sha256&quot;
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;confirm&quot;,
+    &quot;expected_revision&quot;,
+    &quot;expected_sha256&quot;
+  ],
+  &quot;title&quot;: &quot;RecordsRequest&quot;
 }
 </pre></details>
 <details><summary>townlight_runtime__permitting_bridge__Import</summary><pre>
@@ -12738,6 +14971,56 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   &quot;title&quot;: &quot;Selection&quot;
 }
 </pre></details>
+<details><summary>townlight_runtime__service_request_interchange__ImportPayload</summary><pre>
+{
+  &quot;properties&quot;: {
+    &quot;format&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;enum&quot;: [
+        &quot;csv&quot;,
+        &quot;json&quot;
+      ],
+      &quot;title&quot;: &quot;Format&quot;
+    },
+    &quot;content&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 2097152,
+      &quot;title&quot;: &quot;Content&quot;
+    },
+    &quot;source_key&quot;: {
+      &quot;type&quot;: &quot;string&quot;,
+      &quot;maxLength&quot;: 128,
+      &quot;minLength&quot;: 1,
+      &quot;title&quot;: &quot;Source Key&quot;
+    },
+    &quot;expected_sha256&quot;: {
+      &quot;anyOf&quot;: [
+        {
+          &quot;type&quot;: &quot;string&quot;,
+          &quot;pattern&quot;: &quot;^[0-9a-f]{64}$&quot;
+        },
+        {
+          &quot;type&quot;: &quot;null&quot;
+        }
+      ],
+      &quot;title&quot;: &quot;Expected Sha256&quot;
+    },
+    &quot;confirm&quot;: {
+      &quot;type&quot;: &quot;boolean&quot;,
+      &quot;title&quot;: &quot;Confirm&quot;,
+      &quot;default&quot;: false
+    }
+  },
+  &quot;additionalProperties&quot;: false,
+  &quot;type&quot;: &quot;object&quot;,
+  &quot;required&quot;: [
+    &quot;format&quot;,
+    &quot;content&quot;,
+    &quot;source_key&quot;
+  ],
+  &quot;title&quot;: &quot;ImportPayload&quot;
+}
+</pre></details>
 <details><summary>townlight_runtime__zoning_bridge__Review</summary><pre>
 {
   &quot;properties&quot;: {
@@ -12769,4 +15052,4 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer;padding:.
   &quot;type&quot;: &quot;object&quot;,
   &quot;title&quot;: &quot;Review&quot;
 }
-</pre></details></main><aside class="release-note" aria-label="Current release"><p><strong>Current release:</strong> Townlight for Windows 1.9.1.1, a signed public beta. See acceptance for the hardware test and earlier installed evidence. <a href="https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.9.1.1">Downloads</a> · <a href="/announcement.html">Release notes and installation</a> · <a href="/versions.html">Versions and limits</a></p></aside><footer>Townlight · AGPL-3.0-only · Source schema evidence only</footer></body></html>
+</pre></details></main><footer>Townlight · AGPL-3.0-only · Source schema evidence only</footer></body></html>

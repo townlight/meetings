@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Townlight Records",
-    "description": "Source schema for the Windows 1.8.2.1 native composition; installed acceptance is reported separately. Exported without lifespan, migrations or database/network access.",
-    "version": "1.8.0.dev3"
+    "description": "Prepared source schema for the actual native composition; installed acceptance remains pending. Exported without lifespan, migrations or database/network access.",
+    "version": "1.8.0.dev5"
   },
   "paths": {
     "/desktop/v1/meetings-sources/search": {
@@ -1526,6 +1526,73 @@
         }
       }
     },
+    "/desktop/v1/meetings/meetings/{meeting_id}/council-source": {
+      "post": {
+        "tags": [
+          "native-meetings"
+        ],
+        "summary": "Upload Council Source",
+        "operationId": "upload_council_source_desktop_v1_meetings_meetings__meeting_id__council_source_post",
+        "parameters": [
+          {
+            "name": "meeting_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Meeting Id"
+            }
+          },
+          {
+            "name": "X-Townlight-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Townlight-Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CouncilSourceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/desktop/v1/meetings/meetings/{meeting_id}/packet-snapshots": {
       "post": {
         "tags": [
@@ -1609,6 +1676,250 @@
               "type": "string",
               "format": "uuid",
               "title": "Packet Id"
+            }
+          },
+          {
+            "name": "X-Townlight-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Townlight-Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/desktop/v1/meetings/packets/{packet_id}/council-preview": {
+      "post": {
+        "tags": [
+          "native-meetings"
+        ],
+        "summary": "Council Preview",
+        "operationId": "council_preview_desktop_v1_meetings_packets__packet_id__council_preview_post",
+        "parameters": [
+          {
+            "name": "packet_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Packet Id"
+            }
+          },
+          {
+            "name": "X-Townlight-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Townlight-Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CouncilPreview"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/desktop/v1/meetings/packets/{packet_id}/council-approval": {
+      "post": {
+        "tags": [
+          "native-meetings"
+        ],
+        "summary": "Council Approval",
+        "operationId": "council_approval_desktop_v1_meetings_packets__packet_id__council_approval_post",
+        "parameters": [
+          {
+            "name": "packet_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Packet Id"
+            }
+          },
+          {
+            "name": "X-Townlight-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Townlight-Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CouncilApproval"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/desktop/v1/meetings/packets/{packet_id}/council-file/{artifact_id}/{filename}": {
+      "get": {
+        "tags": [
+          "native-meetings"
+        ],
+        "summary": "Council File",
+        "operationId": "council_file_desktop_v1_meetings_packets__packet_id__council_file__artifact_id___filename__get",
+        "parameters": [
+          {
+            "name": "packet_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Packet Id"
+            }
+          },
+          {
+            "name": "artifact_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Artifact Id"
+            }
+          },
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "agenda.html",
+                "packet.pdf"
+              ],
+              "type": "string",
+              "title": "Filename"
+            }
+          },
+          {
+            "name": "manifest_sha256",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Manifest Sha256"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "approved",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Approved"
             }
           },
           {
@@ -2157,6 +2468,63 @@
         }
       }
     },
+    "/desktop/v1/meetings/clerk/catalog": {
+      "post": {
+        "tags": [
+          "native-meetings"
+        ],
+        "summary": "Clerk Catalog",
+        "operationId": "clerk_catalog_desktop_v1_meetings_clerk_catalog_post",
+        "parameters": [
+          {
+            "name": "X-Townlight-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Townlight-Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClerkCatalogInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/public/meetings/data/index": {
       "get": {
         "tags": [
@@ -2671,6 +3039,70 @@
         ],
         "title": "AdminUserCreateResponse"
       },
+      "AdoptBudget": {
+        "properties": {
+          "content_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Content Sha256"
+          },
+          "packet_manifest_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Packet Manifest Sha256"
+          },
+          "meeting_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Meeting Id"
+          },
+          "agenda_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Agenda Id"
+          },
+          "packet_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Packet Id"
+          },
+          "packet_approval_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Packet Approval Id"
+          },
+          "motion_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Motion Id"
+          },
+          "carried": {
+            "type": "boolean",
+            "title": "Carried"
+          },
+          "public_summary": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "pattern": "\\S",
+            "title": "Public Summary"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "content_sha256",
+          "packet_manifest_sha256",
+          "meeting_id",
+          "agenda_id",
+          "packet_id",
+          "packet_approval_id",
+          "motion_id",
+          "carried",
+          "public_summary"
+        ],
+        "title": "AdoptBudget"
+      },
       "AgendaAssignment": {
         "properties": {
           "meeting_id": {
@@ -2912,6 +3344,33 @@
         "title": "AnalysisRecord",
         "description": "The adapter output that accompanies a saved inspection draft."
       },
+      "Approval": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "expected_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Sha256"
+          },
+          "confirm": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "expected_sha256",
+          "confirm"
+        ],
+        "title": "Approval"
+      },
       "ApprovalCommand": {
         "properties": {
           "action": {
@@ -2936,11 +3395,88 @@
             "type": "string",
             "title": "Approvalnote",
             "default": ""
+          },
+          "expectedResponseSha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedresponsesha256"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "title": "ApprovalPayload"
+      },
+      "ArchiveHandoff": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "expected_sha25664": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Sha25664"
+          },
+          "confirm": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "expected_sha25664",
+          "confirm"
+        ],
+        "title": "ArchiveHandoff"
+      },
+      "ArchiveHandoffRead": {
+        "properties": {
+          "records_request_id": {
+            "type": "string",
+            "title": "Records Request Id"
+          },
+          "tracking": {
+            "type": "string",
+            "title": "Tracking"
+          },
+          "attachment_id": {
+            "type": "string",
+            "title": "Attachment Id"
+          },
+          "sha256": {
+            "type": "string",
+            "title": "Sha256"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          }
+        },
+        "type": "object",
+        "required": [
+          "records_request_id",
+          "tracking",
+          "attachment_id",
+          "sha256",
+          "size",
+          "path"
+        ],
+        "title": "ArchiveHandoffRead"
       },
       "ArchiveInput": {
         "properties": {
@@ -3112,6 +3648,89 @@
           "file"
         ],
         "title": "AttachReleaseCopy"
+      },
+      "AttachmentRemove": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision"
+        ],
+        "title": "AttachmentRemove"
+      },
+      "AttachmentRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "media_type": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Media Type"
+          },
+          "content_base64": {
+            "type": "string",
+            "maxLength": 13981016,
+            "title": "Content Base64"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "media_type",
+          "content_base64"
+        ],
+        "title": "AttachmentRequest"
+      },
+      "AttachmentUpload": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "media_type": {
+            "type": "string",
+            "maxLength": 128,
+            "title": "Media Type"
+          },
+          "content_base64": {
+            "type": "string",
+            "maxLength": 13981016,
+            "title": "Content Base64"
+          },
+          "public": {
+            "type": "boolean",
+            "title": "Public"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "name",
+          "media_type",
+          "content_base64",
+          "public"
+        ],
+        "title": "AttachmentUpload"
       },
       "AttendanceInput": {
         "properties": {
@@ -3431,6 +4050,82 @@
         ],
         "title": "Body_upload_file_datasources_upload_post"
       },
+      "Booking": {
+        "properties": {
+          "resource_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Resource Id"
+          },
+          "household_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Household Id"
+          },
+          "expected_resource_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Resource Revision"
+          },
+          "occurrences": {
+            "items": {
+              "$ref": "#/components/schemas/Window"
+            },
+            "type": "array",
+            "maxItems": 52,
+            "minItems": 1,
+            "title": "Occurrences"
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Purpose"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "resource_id",
+          "household_id",
+          "expected_resource_revision",
+          "occurrences",
+          "purpose"
+        ],
+        "title": "Booking"
+      },
+      "BookingTransition": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "rejected",
+              "cancelled"
+            ],
+            "title": "State"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "reason",
+          "state"
+        ],
+        "title": "BookingTransition"
+      },
       "CalculateDeadlineCommand": {
         "properties": {
           "action": {
@@ -3485,6 +4180,77 @@
           "deadlineBasis"
         ],
         "title": "CalculateDeadlinePayload"
+      },
+      "CatalogEdit": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "payload"
+        ],
+        "title": "CatalogEdit"
+      },
+      "CatalogSave": {
+        "properties": {
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "payload"
+        ],
+        "title": "CatalogSave"
+      },
+      "CategorySave": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "department": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Department"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "department"
+        ],
+        "title": "CategorySave"
       },
       "ChapterCreate": {
         "properties": {
@@ -3929,6 +4695,31 @@
         ],
         "title": "ClarificationPayload"
       },
+      "ClerkCatalogInput": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Query",
+            "default": ""
+          },
+          "meeting_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ClerkCatalogInput"
+      },
       "Closeout": {
         "properties": {
           "decision_id": {
@@ -4005,6 +4796,40 @@
           "is_current"
         ],
         "title": "Closeout"
+      },
+      "Closure": {
+        "properties": {
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "starts_at",
+          "ends_at",
+          "reason",
+          "expected_revision"
+        ],
+        "title": "Closure"
       },
       "CodeContext": {
         "properties": {
@@ -4163,6 +4988,90 @@
           "query"
         ],
         "title": "ConnectionSearch"
+      },
+      "CouncilApproval": {
+        "properties": {
+          "preview_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Preview Id"
+          },
+          "manifest_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Manifest Sha256"
+          },
+          "public_confirmed": {
+            "type": "boolean",
+            "title": "Public Confirmed",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "preview_id",
+          "manifest_sha256"
+        ],
+        "title": "CouncilApproval"
+      },
+      "CouncilPreview": {
+        "properties": {
+          "audience": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "public"
+            ],
+            "title": "Audience"
+          },
+          "agenda_item_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Agenda Item Ids"
+          },
+          "source_indexes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Source Indexes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "audience"
+        ],
+        "title": "CouncilPreview"
+      },
+      "CouncilSourceInput": {
+        "properties": {
+          "file_name": {
+            "type": "string",
+            "maxLength": 230,
+            "minLength": 1,
+            "title": "File Name"
+          },
+          "content_base64": {
+            "type": "string",
+            "maxLength": 11184812,
+            "minLength": 1,
+            "title": "Content Base64"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_name",
+          "content_base64"
+        ],
+        "title": "CouncilSourceInput"
       },
       "CoverageGapResponse": {
         "properties": {
@@ -5139,6 +6048,74 @@
         ],
         "title": "DocumentRead"
       },
+      "Draft": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "meeting_summary",
+              "ordinance_explainer",
+              "announcement",
+              "faq",
+              "newsletter"
+            ],
+            "title": "Kind"
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 1,
+            "title": "Language",
+            "default": "en"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceSelector"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 0,
+            "title": "Sources"
+          },
+          "access_reviewed": {
+            "type": "boolean",
+            "title": "Access Reviewed",
+            "default": false
+          },
+          "translation_provenance": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation Provenance"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "body",
+          "kind"
+        ],
+        "title": "Draft"
+      },
       "DraftCommand": {
         "properties": {
           "action": {
@@ -5194,6 +6171,18 @@
             "type": "string",
             "title": "Citation",
             "default": ""
+          },
+          "expectedResponseSha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expectedresponsesha256"
           }
         },
         "additionalProperties": false,
@@ -5202,6 +6191,63 @@
           "responseDraft"
         ],
         "title": "DraftPayload"
+      },
+      "EmailSettingsPayload": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "host": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Host"
+          },
+          "port": {
+            "type": "integer",
+            "maximum": 65535.0,
+            "minimum": 1.0,
+            "title": "Port"
+          },
+          "sender": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 1,
+            "title": "Sender"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username",
+            "default": ""
+          },
+          "password": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Password"
+          },
+          "clear_password": {
+            "type": "boolean",
+            "title": "Clear Password",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled",
+          "host",
+          "port",
+          "sender"
+        ],
+        "title": "EmailSettingsPayload"
       },
       "ErrorModel": {
         "properties": {
@@ -5856,6 +6902,53 @@
         },
         "type": "object",
         "title": "ExemptionRuleUpdate"
+      },
+      "ExportPayload": {
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "json"
+            ],
+            "title": "Format"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "include_contact": {
+            "type": "boolean",
+            "title": "Include Contact",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "format"
+        ],
+        "title": "ExportPayload"
       },
       "ExportReceipt": {
         "properties": {
@@ -6521,6 +7614,171 @@
         ],
         "title": "GeneratedDraft"
       },
+      "GrantCaseAssign": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "user_id"
+        ],
+        "title": "GrantCaseAssign"
+      },
+      "GrantCaseAward": {
+        "properties": {
+          "award_reference": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Award Reference"
+          },
+          "award_amount_cents": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Award Amount Cents"
+          },
+          "report_due": {
+            "type": "string",
+            "format": "date",
+            "title": "Report Due"
+          },
+          "reporting_frequency": {
+            "type": "string",
+            "enum": [
+              "monthly",
+              "quarterly",
+              "annual"
+            ],
+            "title": "Reporting Frequency"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "award_reference",
+          "award_amount_cents",
+          "report_due",
+          "reporting_frequency"
+        ],
+        "title": "GrantCaseAward"
+      },
+      "GrantCaseCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "funding_area": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Funding Area"
+          },
+          "deadline": {
+            "type": "string",
+            "format": "date",
+            "title": "Deadline"
+          },
+          "project_name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Project Name"
+          },
+          "city_need": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "City Need"
+          },
+          "budget_revision_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Budget Revision Id"
+          },
+          "contract_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract Id"
+          },
+          "records_request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Records Request Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "funding_area",
+          "deadline",
+          "project_name",
+          "city_need"
+        ],
+        "title": "GrantCaseCreate"
+      },
+      "GrantCaseReport": {
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "note"
+        ],
+        "title": "GrantCaseReport"
+      },
+      "GrantCaseReview": {
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "note"
+        ],
+        "title": "GrantCaseReview"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -6548,6 +7806,21 @@
           "request_id"
         ],
         "title": "Handoff"
+      },
+      "HouseholdSave": {
+        "properties": {
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "payload"
+        ],
+        "title": "HouseholdSave"
       },
       "ImportBundleCreate": {
         "properties": {
@@ -7294,6 +8567,43 @@
         ],
         "title": "InterviewResponse"
       },
+      "MaintenanceCreate": {
+        "properties": {
+          "command_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Command Id"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Category"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Description"
+          },
+          "contact": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Contact"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "command_id",
+          "category",
+          "description"
+        ],
+        "title": "MaintenanceCreate",
+        "description": "Strict payload for creating a linked maintenance request."
+      },
       "ManagedFileReceipt": {
         "properties": {
           "original_path": {
@@ -7319,7 +8629,7 @@
           },
           "size_bytes": {
             "type": "integer",
-            "maximum": 2147483647.0,
+            "maximum": 68719476736.0,
             "minimum": 0.0,
             "title": "Size Bytes"
           }
@@ -7358,6 +8668,15 @@
             "type": "integer",
             "minimum": 0.0,
             "title": "Size Bytes"
+          },
+          "packet_access": {
+            "type": "string",
+            "enum": [
+              "staff_only",
+              "public_candidate"
+            ],
+            "title": "Packet Access",
+            "default": "staff_only"
           }
         },
         "additionalProperties": false,
@@ -8206,6 +9525,18 @@
               }
             ],
             "title": "Seconded By"
+          },
+          "agenda_item_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agenda Item Id"
           }
         },
         "additionalProperties": false,
@@ -9097,6 +10428,33 @@
         ],
         "title": "Packet"
       },
+      "PacketApproval": {
+        "properties": {
+          "packet_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Packet Id"
+          },
+          "approval_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Approval Id"
+          },
+          "expected_manifest_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Manifest Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "packet_id",
+          "approval_id",
+          "expected_manifest_sha256"
+        ],
+        "title": "PacketApproval"
+      },
       "PacketInput": {
         "properties": {
           "agenda_item_ids": {
@@ -9105,14 +10463,54 @@
               "format": "uuid"
             },
             "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
             "title": "Agenda Item Ids"
+          },
+          "public_agenda_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Public Agenda Ids"
           },
           "source_files": {
             "items": {
               "$ref": "#/components/schemas/ManagedSource"
             },
             "type": "array",
+            "maxItems": 100,
             "title": "Source Files"
+          },
+          "uploaded_sources": {
+            "items": {
+              "$ref": "#/components/schemas/UploadedCouncilSource"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Uploaded Sources"
+          },
+          "prior_packet_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prior Packet Id"
+          },
+          "retained_source_indexes": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Retained Source Indexes"
           }
         },
         "additionalProperties": false,
@@ -9121,6 +10519,48 @@
           "agenda_item_ids"
         ],
         "title": "PacketInput"
+      },
+      "ParticipantEdit": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "payload"
+        ],
+        "title": "ParticipantEdit"
+      },
+      "ParticipantSave": {
+        "properties": {
+          "household_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Household Id"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Payload"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "household_id",
+          "payload"
+        ],
+        "title": "ParticipantSave"
       },
       "Pathway": {
         "properties": {
@@ -9200,6 +10640,66 @@
           "citation"
         ],
         "title": "PathwayStep"
+      },
+      "Payment": {
+        "properties": {
+          "amount_cents": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Amount Cents"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Reference"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "amount_cents",
+          "reference",
+          "idempotency_key"
+        ],
+        "title": "Payment"
+      },
+      "PaymentSettingsBody": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          },
+          "secret_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 512
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Secret Key"
+          },
+          "clear_secret": {
+            "type": "boolean",
+            "title": "Clear Secret",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "PaymentSettingsBody"
       },
       "PlainLanguageSummaryCreate": {
         "properties": {
@@ -9310,6 +10810,26 @@
           "kind"
         ],
         "title": "PrepareArtifact"
+      },
+      "PreviewRequest": {
+        "properties": {
+          "agreement_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Agreement Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "agreement_ids"
+        ],
+        "title": "PreviewRequest"
       },
       "Proof": {
         "properties": {
@@ -9667,6 +11187,78 @@
         ],
         "title": "PublicationView"
       },
+      "Publish": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "expected_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Sha256"
+          },
+          "confirm": {
+            "type": "boolean",
+            "title": "Confirm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "expected_sha256",
+          "confirm"
+        ],
+        "title": "Publish"
+      },
+      "PublishBudget": {
+        "properties": {
+          "content_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Content Sha256"
+          },
+          "confirm": {
+            "type": "boolean",
+            "title": "Confirm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "content_sha256",
+          "confirm"
+        ],
+        "title": "PublishBudget"
+      },
+      "PublishRequest": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "expected_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Sha256"
+          },
+          "confirm": {
+            "type": "boolean",
+            "title": "Confirm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "expected_sha256",
+          "confirm"
+        ],
+        "title": "PublishRequest"
+      },
       "PublishingPlan": {
         "properties": {
           "action": {
@@ -9796,6 +11388,116 @@
         ],
         "title": "QuestionAnswerRequest",
         "description": "Request body for citation-grounded code Q&A."
+      },
+      "ReasonRevision": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "reason"
+        ],
+        "title": "ReasonRevision"
+      },
+      "RecordLink": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "parcel",
+              "permit",
+              "inspection"
+            ],
+            "title": "Kind"
+          },
+          "identifier": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Identifier"
+          },
+          "jurisdiction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "confirm": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "identifier",
+          "expected_revision",
+          "confirm"
+        ],
+        "title": "RecordLink"
+      },
+      "RecordLookup": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "parcel",
+              "permit",
+              "inspection"
+            ],
+            "title": "Kind"
+          },
+          "identifier": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Identifier"
+          },
+          "jurisdiction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "identifier"
+        ],
+        "title": "RecordLookup"
       },
       "RecordsDocumentView": {
         "properties": {
@@ -10247,6 +11949,68 @@
           "created_at_unix_seconds"
         ],
         "title": "RecordsView"
+      },
+      "Refund": {
+        "properties": {
+          "payment_ledger_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Payment Ledger Id"
+          },
+          "amount_cents": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Amount Cents"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "command_key": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Command Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "payment_ledger_id",
+          "amount_cents",
+          "reason",
+          "command_key"
+        ],
+        "title": "Refund"
+      },
+      "Registration": {
+        "properties": {
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Session Id"
+          },
+          "participant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Participant Id"
+          },
+          "expected_session_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Session Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "session_id",
+          "participant_id",
+          "expected_session_revision"
+        ],
+        "title": "Registration"
       },
       "ReleasePackageView": {
         "properties": {
@@ -10971,6 +12735,40 @@
         ],
         "title": "RequirementBundle"
       },
+      "Reschedule": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "reason",
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "Reschedule"
+      },
       "ResponseLetterCreate": {
         "properties": {
           "template_id": {
@@ -11147,6 +12945,27 @@
         "type": "object",
         "title": "ReviewInput"
       },
+      "ReviewPayload": {
+        "properties": {
+          "content_sha256": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Content Sha256"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "content_sha256",
+          "confirmed"
+        ],
+        "title": "ReviewPayload"
+      },
       "Revision": {
         "properties": {
           "sequence": {
@@ -11165,6 +12984,80 @@
           "document"
         ],
         "title": "Revision"
+      },
+      "RevisionDraft": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "meeting_summary",
+              "ordinance_explainer",
+              "announcement",
+              "faq",
+              "newsletter"
+            ],
+            "title": "Kind"
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 16,
+            "minLength": 1,
+            "title": "Language",
+            "default": "en"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceSelector"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 0,
+            "title": "Sources"
+          },
+          "access_reviewed": {
+            "type": "boolean",
+            "title": "Access Reviewed",
+            "default": false
+          },
+          "translation_provenance": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Translation Provenance"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "body",
+          "kind",
+          "expected_revision"
+        ],
+        "title": "RevisionDraft"
       },
       "RewriteInput": {
         "properties": {
@@ -11498,6 +13391,63 @@
           "ai_outcome"
         ],
         "title": "SaveReview"
+      },
+      "Schedule": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "expected_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Sha256"
+          },
+          "confirm": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm"
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Due At"
+          },
+          "channels": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "website",
+                "email"
+              ]
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Channels"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "correct",
+              "withdraw"
+            ],
+            "title": "Action",
+            "default": "publish"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "expected_sha256",
+          "confirm",
+          "due_at",
+          "channels"
+        ],
+        "title": "Schedule"
       },
       "SearchFilterOptions": {
         "properties": {
@@ -12353,6 +14303,337 @@
         "type": "object",
         "title": "ServiceAccountUpdate"
       },
+      "ServiceRequestAttachment": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "media_type": {
+            "type": "string",
+            "maxLength": 127,
+            "minLength": 1,
+            "title": "Media Type"
+          },
+          "content_base64": {
+            "type": "string",
+            "maxLength": 13981016,
+            "minLength": 1,
+            "title": "Content Base64"
+          },
+          "public": {
+            "type": "boolean",
+            "title": "Public",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "name",
+          "media_type",
+          "content_base64"
+        ],
+        "title": "ServiceRequestAttachment"
+      },
+      "ServiceRequestComment": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Message"
+          },
+          "public": {
+            "type": "boolean",
+            "title": "Public",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "message"
+        ],
+        "title": "ServiceRequestComment"
+      },
+      "ServiceRequestCreate": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Category"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Description"
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Location"
+          },
+          "contact": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Contact"
+          },
+          "resident_token": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 32,
+            "title": "Resident Token"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Idempotency Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "category",
+          "description",
+          "location",
+          "contact",
+          "resident_token",
+          "idempotency_key"
+        ],
+        "title": "ServiceRequestCreate"
+      },
+      "ServiceRequestTransition": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "target": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 1,
+            "title": "Target"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 255,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignee"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "normal",
+                  "high",
+                  "urgent"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due At"
+          },
+          "duplicate_of": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duplicate Of"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "target",
+          "reason"
+        ],
+        "title": "ServiceRequestTransition"
+      },
+      "SessionCreate": {
+        "properties": {
+          "program_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Program Id"
+          },
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          },
+          "capacity": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Capacity"
+          },
+          "fee_cents": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Fee Cents"
+          },
+          "currency": {
+            "type": "string",
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Currency"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "program_id",
+          "starts_at",
+          "ends_at",
+          "capacity",
+          "fee_cents",
+          "currency"
+        ],
+        "title": "SessionCreate"
+      },
+      "SessionEdit": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "closed",
+                  "cancelled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision"
+        ],
+        "title": "SessionEdit"
+      },
       "SignedAgreement": {
         "properties": {
           "title": {
@@ -12610,6 +14891,34 @@
           "text"
         ],
         "title": "SourceInput"
+      },
+      "SourceSelector": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "meetings",
+              "code",
+              "notice",
+              "311",
+              "parks"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "id"
+        ],
+        "title": "SourceSelector"
       },
       "SourceSnapshot": {
         "properties": {
@@ -13357,6 +15666,30 @@
         ],
         "title": "TranscriptInput"
       },
+      "UploadedCouncilSource": {
+        "properties": {
+          "upload_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Upload Id"
+          },
+          "packet_access": {
+            "type": "string",
+            "enum": [
+              "staff_only",
+              "public_candidate"
+            ],
+            "title": "Packet Access",
+            "default": "staff_only"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "upload_id"
+        ],
+        "title": "UploadedCouncilSource"
+      },
       "UserRead": {
         "properties": {
           "id": {
@@ -13671,6 +16004,55 @@
         ],
         "title": "VoteInput"
       },
+      "Window": {
+        "properties": {
+          "starts_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starts At"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Ends At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "Window"
+      },
+      "WithdrawRequest": {
+        "properties": {
+          "confirm": {
+            "type": "boolean",
+            "title": "Confirm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "confirm"
+        ],
+        "title": "WithdrawRequest"
+      },
+      "Withdrawal": {
+        "properties": {
+          "confirm": {
+            "type": "boolean",
+            "title": "Confirm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "confirm"
+        ],
+        "title": "Withdrawal"
+      },
       "_ParcelLookupIn": {
         "properties": {
           "jurisdiction": {
@@ -13774,6 +16156,78 @@
         ],
         "title": "Selection"
       },
+      "townlight_runtime__budget_staff__ImportPayload": {
+        "properties": {
+          "fiscal_year": {
+            "type": "integer",
+            "maximum": 2200.0,
+            "minimum": 1900.0,
+            "title": "Fiscal Year"
+          },
+          "csv_text": {
+            "type": "string",
+            "maxLength": 1048576,
+            "minLength": 1,
+            "title": "Csv Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fiscal_year",
+          "csv_text"
+        ],
+        "title": "ImportPayload"
+      },
+      "townlight_runtime__communications_records__RecordsRequest": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "expected_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Sha256"
+          },
+          "confirm": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "expected_sha256",
+          "confirm"
+        ],
+        "title": "RecordsRequest"
+      },
+      "townlight_runtime__communications_schemas__Review": {
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_revision",
+          "note"
+        ],
+        "title": "Review"
+      },
       "townlight_runtime__inspections_bridge__Search": {
         "properties": {
           "provider": {
@@ -13817,6 +16271,33 @@
           "note"
         ],
         "title": "Review"
+      },
+      "townlight_runtime__parks_records__RecordsRequest": {
+        "properties": {
+          "confirm": {
+            "type": "boolean",
+            "const": true,
+            "title": "Confirm"
+          },
+          "expected_revision": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Revision"
+          },
+          "expected_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Expected Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "confirm",
+          "expected_revision",
+          "expected_sha256"
+        ],
+        "title": "RecordsRequest"
       },
       "townlight_runtime__permitting_bridge__Import": {
         "properties": {
@@ -13982,6 +16463,54 @@
           "expected_release_sha256"
         ],
         "title": "Selection"
+      },
+      "townlight_runtime__service_request_interchange__ImportPayload": {
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "json"
+            ],
+            "title": "Format"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 2097152,
+            "title": "Content"
+          },
+          "source_key": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Source Key"
+          },
+          "expected_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Sha256"
+          },
+          "confirm": {
+            "type": "boolean",
+            "title": "Confirm",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "format",
+          "content",
+          "source_key"
+        ],
+        "title": "ImportPayload"
       },
       "townlight_runtime__zoning_bridge__Review": {
         "properties": {
