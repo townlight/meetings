@@ -88,7 +88,7 @@ Staff should begin with First run and Daily workflow. Administrators should also
 | Public documentation identity | Townlight Beta 1 |
 | Windows MSI version | 1.12.0.1 |
 | Product component | townlight-meetings 1.0.6 |
-| Current standalone release | townlight-meetings 1.0.8 (Linux server install) |
+| Current standalone release | townlight-meetings 1.0.9 (Linux server install) |
 | Principal import package | townlight_meetings |
 | Native desktop source version | 1.12.0-1 |
 | Published MSI and acceptance | [Windows acceptance summary](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.12.0.1/ACCEPTANCE-Windows-1.12.0.1.md) |
