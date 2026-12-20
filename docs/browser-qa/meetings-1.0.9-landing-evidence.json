@@ -1,0 +1,47 @@
+{
+  "page": "docs/index.html",
+  "page_sha256": "e484791a2d77f83462fab9845e31b9028ac0bab2881bbc2e279b7360fca4ad23",
+  "reviewed_at": "2026-12-20T01:57:03.297Z",
+  "version": "1.0.9",
+  "scope": "Current Meetings 1.0.9 repository landing page only; desktop/mobile headless rendering, images, overflow, skip navigation and console. Installed acceptance is separate. Earlier browser evidence is preserved.",
+  "screenshots": {
+    "desktop": "docs/browser-qa-v1.0.9-release-desktop.png",
+    "mobile": "docs/browser-qa-v1.0.9-release-mobile.png"
+  },
+  "checks": [
+    {
+      "label": "desktop",
+      "width": 1440,
+      "title": "Townlight Meetings",
+      "h1": "Keep the meeting and its record together.",
+      "overflow": false,
+      "main": true,
+      "skip": true,
+      "release": true,
+      "imageReady": true,
+      "downloadCurrent": true,
+      "skipFocused": true,
+      "focusVisible": true,
+      "skipWorks": true,
+      "console_errors": [],
+      "screenshot_bytes": 379224
+    },
+    {
+      "label": "mobile",
+      "width": 390,
+      "title": "Townlight Meetings",
+      "h1": "Keep the meeting and its record together.",
+      "overflow": false,
+      "main": true,
+      "skip": true,
+      "release": true,
+      "imageReady": true,
+      "downloadCurrent": true,
+      "skipFocused": true,
+      "focusVisible": true,
+      "skipWorks": true,
+      "console_errors": [],
+      "screenshot_bytes": 229460
+    }
+  ]
+}

@@ -13,7 +13,7 @@ from httpx import ASGITransport, AsyncClient
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.0.8"
+VERSION = "1.0.9"
 
 
 def load_pyproject() -> dict:
@@ -43,7 +43,7 @@ def test_pyproject_targets_published_townlight_core_freeze_release_wheel() -> No
     data = load_pyproject()
     dependencies = data["project"]["dependencies"]
 
-    assert "townlight-core==1.3.0.dev3" in dependencies
+    assert "townlight-core==1.3.0.dev4" in dependencies
     assert not any(
         "townlight_core>=" in dep or "townlight_core~=" in dep or dep == "townlight_core==0.12.0"
         for dep in dependencies
