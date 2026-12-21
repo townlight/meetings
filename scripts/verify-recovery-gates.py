@@ -37,8 +37,8 @@ def main() -> int:
                 failures.append(f"{path} missing current candidate identity: {phrase}")
         if path != "docs/index.html":
             for phrase in (
-                "townlight for windows 1.12.0.1 is the current signed public beta.",
-                "the upgrade from 1.11.0.1 and preserving data through uninstall were not checked for 1.12.0.1, and the strict upgrade run on the released installer stopped at a 30-second screen wait and was not rerun.",
+                "townlight for windows 1.13.0.1 is the current signed public beta.",
+                "townlight for windows 1.13.0.1 was tested on the exact signed installer: a fresh installation and upgrades from 1.10.0.1, 1.11.0.1 and 1.12.0.1 passed, and uninstall kept every city data file unchanged.",
                 "### fresh installation",
             ):
                 if phrase not in lowered:
