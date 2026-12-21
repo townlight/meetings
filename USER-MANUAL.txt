@@ -16,7 +16,7 @@ In Meetings, select the saved meeting and use **Packet order** to arrange the ag
 
 Windows x64 Beta 1 · MSI 1.13.0.1
 
-Windows 1.8.1.1 adds shared meeting imports for 31 source families, with 34 supported source/format pairs. Installed Windows Sandbox checks exercised preview, save and durable readback using public captures and fixtures, plus the documented Townlight handoffs. These checks do not establish automatic discovery on every live portal or a complete retest of every module.
+Windows 1.8.1.1 added shared meeting imports for 31 source families, with 34 supported source/format pairs. Installed Windows Sandbox checks exercised preview, save and durable readback using public captures and fixtures, plus the documented Townlight handoffs. These checks do not establish automatic discovery on every live portal or a complete retest of every module.
 
 - <a href="https://townlight.github.io/manuals/meetings.html#townlight-meetings-manual" id="toc-townlight-meetings-manual">Townlight Meetings Manual</a>
   - <a href="https://townlight.github.io/manuals/meetings.html#contents" id="toc-contents">Contents</a>
@@ -44,7 +44,7 @@ Windows 1.8.1.1 adds shared meeting imports for 31 source families, with 34 supp
 
 ## Shared meeting imports · Windows 1.8.1.1
 
-Windows 1.8.1.1 adds shared meeting imports for 31 source families, with 34 supported source/format pairs. Installed Windows Sandbox checks exercised preview, save and durable readback using public captures and fixtures, plus the documented Townlight handoffs. These checks do not establish automatic discovery on every live portal or a complete retest of every module.
+Windows 1.8.1.1 added shared meeting imports for 31 source families, with 34 supported source/format pairs. Installed Windows Sandbox checks exercised preview, save and durable readback using public captures and fixtures, plus the documented Townlight handoffs. These checks do not establish automatic discovery on every live portal or a complete retest of every module.
 
 [All 31 sources, formats and handoffs](https://townlight.github.io/manuals/meeting-imports.html) · [Installed acceptance](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.8.1.1/ACCEPTANCE-Windows-1.8.1.1.md).
 
