@@ -10,7 +10,7 @@ The Windows 1.9.2.1 Suite release let named staff use Meetings from a Windows wo
 
 [Release and downloads](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.9.2.1) · [Acceptance and limits](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.9.2.1/ACCEPTANCE-Windows-1.9.2.1.md).
 
-Acceptance used synthetic data and a test portal on the physical Windows host with a clean Windows Sandbox guest on the same PC. It does not establish two physical PCs, recovery on another computer or account, production portal or city network operation, new hardware or broadcast acceptance, or PDF/UA and full assistive-technology review. Direct upgrades to Windows 1.9.2.1 were outside that test.
+Acceptance used synthetic data and a test portal on the physical Windows host with a clean Windows Sandbox guest on the same PC. It does not establish recovery on another computer or account, production portal or city network operation, new hardware or broadcast acceptance, or PDF/UA and full assistive-technology review. Direct upgrades to Windows 1.9.2.1 were outside that test.
 
 In Meetings, select the saved meeting and use **Packet order** to arrange the agenda. Save the packet before choosing **Deliver saved packet files** for local staff delivery. Select **Open Station** to record the meeting. [Windows staff workflows](https://townlight.github.io/manuals/windows-staff-workflows.html).
 
@@ -172,7 +172,7 @@ Provides evidence to Records, Code, Zoning and Planning, and meeting identity to
 
 ### Windows 1.9.2.1 shared staff release
 
-The signed Windows 1.9.2.1 release lets named clerk staff use Meetings from a Windows workstation connected to the city host. Workstation packet files are copied to and verified by that host. A corrected packet is a new reviewed revision; publication requires separate approval of the exact revision. This shared-host workflow is included in the public Windows 1.9.2.1 release and remains a Suite integration, not a standalone Meetings release. Read the [Windows 1.9.2.1 staff workflow guide](https://townlight.github.io/manuals/windows-staff-workflows.html) and [shared staff guide at the signed source commit](https://github.com/townlight/townlight/blob/1bc45be5a14aa969e53b87b1cef1f278dadc79a4/docs/installer/windows-shared-staff.md). Acceptance used a clean Windows Sandbox guest on the same physical host, not two physically separate PCs.
+The signed Windows 1.9.2.1 release lets named clerk staff use Meetings from a Windows workstation connected to the city host. Workstation packet files are copied to and verified by that host. A corrected packet is a new reviewed revision; publication requires separate approval of the exact revision. This shared-host workflow is included in the public Windows 1.9.2.1 release and remains a Suite integration, not a standalone Meetings release. Read the [Windows 1.9.2.1 staff workflow guide](https://townlight.github.io/manuals/windows-staff-workflows.html) and [shared staff guide at the signed source commit](https://github.com/townlight/townlight/blob/1bc45be5a14aa969e53b87b1cef1f278dadc79a4/docs/installer/windows-shared-staff.md). Acceptance used a clean Windows Sandbox guest on the same physical host.
 
 | Direction | Material |
 |----|----|
