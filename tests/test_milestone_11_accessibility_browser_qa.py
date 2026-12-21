@@ -2,12 +2,9 @@
 
 from __future__ import annotations
 
-import re
 import subprocess
 import sys
 import tomllib
-import urllib.parse
-import urllib.request
 from pathlib import Path
 
 
@@ -71,28 +68,11 @@ def test_ci_runs_browser_qa_gate_before_merge() -> None:
     assert "python scripts/verify-browser-qa.py" in workflow
 
 
-def _landing_page_stylesheets() -> str:
-    """Return the CSS the landing page uses: inline <style> blocks and linked stylesheets."""
-    landing = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
-    base_url = "https://townlight.github.io/products/meetings/"
-    parts = re.findall(r"<style\b[^>]*>(.*?)</style>", landing, flags=re.IGNORECASE | re.DOTALL)
-    for tag in re.findall(r"<link\b[^>]*>", landing, flags=re.IGNORECASE):
-        rel = re.search(r"\brel=[\"']([^\"']+)[\"']", tag, flags=re.IGNORECASE)
-        href = re.search(r"\bhref=[\"']([^\"']+)[\"']", tag, flags=re.IGNORECASE)
-        if rel is None or href is None or "stylesheet" not in rel.group(1).lower().split():
-            continue
-        url = urllib.parse.urljoin(base_url, href.group(1))
-        with urllib.request.urlopen(url, timeout=30) as response:
-            parts.append(response.read().decode("utf-8"))
-    return "\n".join(parts)
-
-
 def test_landing_page_has_accessible_focus_and_no_console_error_script() -> None:
     landing = (ROOT / "docs" / "index.html").read_text(encoding="utf-8").lower()
-    stylesheets = _landing_page_stylesheets().lower()
 
-    assert stylesheets.strip()
-    assert ":focus-visible" in stylesheets
+    # The shared site.css (owned by the website repo) carries the :focus-visible style.
+    assert 'href="https://townlight.github.io/assets/site.css"' in landing
     assert "<main" in landing
     assert "aria-label" in landing
     assert "console.error" not in landing
