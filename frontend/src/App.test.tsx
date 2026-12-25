@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 
@@ -1478,5 +1478,162 @@ describe("Townlight Meetings staff workspace", () => {
     expect(await screen.findByRole("heading", { name: "Good morning, City Clerk." })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Packet builder/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Packet assembly API returned 503");
+  });
+
+  describe("late saves and the selected motion", () => {
+    const motion = (id: string, meetingId: string, text: string) => ({
+      id, meeting_id: meetingId, agenda_item_id: null, text, actor: "clerk@example.gov", seconded_by: null,
+      correction_of_id: null, correction_reason: null, captured: true,
+    });
+    const reply = (payload: unknown) => ({ ok: true, json: async () => payload }) as Response;
+    const failure = { ok: false, status: 503, json: async () => ({ detail: { message: "Late save failed." } }) } as Response;
+
+    // Meeting 2 gets two motions. `held` answers a request by hand; every POST is written to `posts`.
+    function useTwoMeetings(held: Record<string, Promise<Response>>) {
+      const base = vi.mocked(fetch).getMockImplementation()!;
+      const posts: string[] = [];
+      vi.mocked(fetch).mockImplementation(async (input, init) => {
+        const url = String(input);
+        const key = `${init?.method ?? "GET"} ${url}`;
+        if (init?.method === "POST") posts.push(url);
+        if (key in held) return held[key];
+        if (key === "GET /api/meetings/meeting-2/motions") {
+          return reply({ motions: [motion("motion-b1", "meeting-2", "Move B one."), motion("motion-b2", "meeting-2", "Move B two.")] });
+        }
+        if (/^POST .api.motions.motion-b\d.votes$/.test(key)) {
+          return reply({ id: "vote-b", motion_id: url.split("/")[3], voter_name: "Council Member Rivera", vote: "aye", actor: "clerk@example.gov", correction_of_id: null, correction_reason: null, captured: true });
+        }
+        if (/^GET .api.motions.motion-(b\d|1).votes$/.test(key)) return reply({ votes: [] });
+        if (key === "GET /api/meetings/meeting-2/action-items") return reply({ action_items: [] });
+        return base(input, init);
+      });
+      return posts;
+    }
+
+    function hold() {
+      let resolve!: (response: Response) => void;
+      const promise = new Promise<Response>((done) => { resolve = done; });
+      const finish = (response: Response) => act(async () => {
+        resolve(response);
+        await new Promise((done) => setTimeout(done, 25));
+      });
+      return { promise, finish };
+    }
+
+    async function openPage(name: RegExp) {
+      await screen.findByRole("heading", { name: "Good morning, City Clerk." });
+      fireEvent.click(screen.getByRole("button", { name }));
+    }
+
+    const switchTo = (meetingId: string) => fireEvent.change(screen.getByLabelText("Meeting"), { target: { value: meetingId } });
+    const saveMessage = () => document.querySelector(".form-message");
+    const newMotion = motion("motion-1", "meeting-1", "Late motion on A.");
+    const newVote = { id: "vote-late", motion_id: "motion-existing", voter_name: "Council Member Rivera", vote: "aye", actor: "clerk@example.gov", correction_of_id: null, correction_reason: null, captured: true };
+    const newAction = { id: "action-late", meeting_id: "meeting-1", description: "Late action.", actor: "clerk@example.gov", assigned_to: "Clerk's Office", source_motion_id: "motion-existing", status: "OPEN" };
+
+    const saves = [
+      { name: "motion", page: /Outcomes/, select: "Motion for vote", button: "Capture motion", url: "/api/meetings/meeting-1/motions", record: newMotion, voteButton: "Record vote" },
+      { name: "vote", page: /Outcomes/, select: "Motion for vote", button: "Record vote", url: "/api/motions/motion-existing/votes", record: newVote, voteButton: "Record vote" },
+      { name: "action item", page: /Outcomes/, select: "Motion for vote", button: "Create action item", url: "/api/meetings/meeting-1/action-items", record: newAction, voteButton: "Record vote" },
+      { name: "member vote", page: /Member packet/, select: "Motion", button: "Record member vote", url: "/api/motions/motion-existing/votes", record: newVote, voteButton: "Record member vote" },
+    ];
+    const cases = saves.flatMap((save) => [
+      { ...save, result: "success", response: reply(save.record) },
+      { ...save, result: "error", response: failure },
+    ]);
+
+    it.each(cases)("keeps the other meeting's page unchanged after a late $name $result", async ({ page, select, button, url, result, response, voteButton }) => {
+      const late = hold();
+      const posts = useTwoMeetings({ [`POST ${url}`]: late.promise });
+      render(<App />);
+      await openPage(page);
+      await screen.findByRole("option", { name: "Move to approve sidewalk repairs." });
+      fireEvent.click(screen.getByRole("button", { name: button }));
+      expect(posts).toEqual([url]);
+
+      switchTo("meeting-2");
+      await screen.findByRole("option", { name: "Move B two." });
+      fireEvent.change(screen.getByLabelText(select), { target: { value: "motion-b2" } });
+      const typed = screen.getByLabelText(page.test("Outcomes") ? "Motion text" : "Conflict note");
+      fireEvent.change(typed, { target: { value: "Typed on B." } });
+      await late.finish(response);
+
+      expect(screen.getByLabelText(select)).toHaveValue("motion-b2");
+      if (result === "error") {
+        // The error names meeting A, so it cannot be read as an error of the open meeting.
+        expect(screen.getByRole("alert")).toHaveTextContent(/^Not saved for City Council - Regular Meeting \(.+\): .*Late save failed\./);
+      } else {
+        expect(saveMessage()).toBeNull();
+      }
+      expect(typed).toHaveValue("Typed on B.");
+      fireEvent.click(screen.getByRole("button", { name: voteButton }));
+      expect(await screen.findByText(/vote-b captured for Council Member Rivera/)).toBeInTheDocument();
+      expect(posts).toEqual([url, "/api/motions/motion-b2/votes"]);
+    });
+
+    it("shows every late error, also when the open meeting has no outcomes yet", async () => {
+      const lateMotion = hold();
+      const lateVote = hold();
+      useTwoMeetings({
+        "POST /api/meetings/meeting-1/motions": lateMotion.promise,
+        "POST /api/motions/motion-existing/votes": lateVote.promise,
+        "GET /api/meetings/meeting-2/motions": Promise.resolve(reply({ motions: [] })),
+      });
+      render(<App />);
+      await openPage(/Outcomes/);
+      await screen.findByRole("option", { name: "Move to approve sidewalk repairs." });
+      fireEvent.click(screen.getByRole("button", { name: "Capture motion" }));
+      fireEvent.click(screen.getByRole("button", { name: "Record vote" }));
+      switchTo("meeting-2");
+      await screen.findByRole("heading", { name: "No meeting outcomes data yet" });
+      await lateMotion.finish(failure);
+      await lateVote.finish(failure);
+
+      expect(screen.getByRole("heading", { name: "No meeting outcomes data yet" })).toBeInTheDocument();
+      expect(within(screen.getByRole("alert")).getAllByText(/^Not saved for City Council - Regular Meeting/)).toHaveLength(2);
+    });
+
+    it("keeps the default member vote on the first motion when a slow capture arrives", async () => {
+      const late = hold();
+      const posts = useTwoMeetings({ "POST /api/meetings/meeting-1/motions": late.promise });
+      render(<App />);
+      await openPage(/Outcomes/);
+      await screen.findByRole("option", { name: "Move to approve sidewalk repairs." });
+      fireEvent.click(screen.getByRole("button", { name: "Capture motion" }));
+      fireEvent.click(screen.getByRole("button", { name: /Member packet/ }));
+      expect(screen.getByLabelText("Motion")).toHaveValue("motion-existing");
+      await late.finish(reply(newMotion));
+
+      expect(within(screen.getByLabelText("Motion")).getAllByRole("option")).toHaveLength(2);
+      expect(screen.getByLabelText("Motion")).toHaveValue("motion-existing");
+      fireEvent.click(screen.getByRole("button", { name: "Record member vote" }));
+      expect(await screen.findByText(/Member record vote-2 captured/)).toBeInTheDocument();
+      expect(posts).toEqual(["/api/meetings/meeting-1/motions", "/api/motions/motion-existing/votes"]);
+    });
+
+    it("pins the first motion when motions load after the switch, and keeps it when another arrives", async () => {
+      const slowList = hold();
+      const late = hold();
+      useTwoMeetings({ "GET /api/meetings/meeting-2/motions": slowList.promise, "POST /api/meetings/meeting-2/motions": late.promise });
+      render(<App />);
+      await openPage(/Outcomes/);
+      await screen.findByRole("option", { name: "Move to approve sidewalk repairs." });
+      switchTo("meeting-2");
+      fireEvent.click(screen.getByRole("button", { name: /Member packet/ }));
+      expect(screen.getByLabelText("Motion")).toHaveValue("");
+      await slowList.finish(reply({ motions: [motion("motion-b1", "meeting-2", "Move B one."), motion("motion-b2", "meeting-2", "Move B two.")] }));
+      expect(screen.getByLabelText("Motion")).toHaveValue("motion-b1");
+
+      fireEvent.click(screen.getByRole("button", { name: /Outcomes/ }));
+      fireEvent.click(screen.getByRole("button", { name: "Capture motion" }));
+      fireEvent.click(screen.getByRole("button", { name: /Member packet/ }));
+      switchTo("meeting-1");
+      switchTo("meeting-2");
+      expect(screen.getByLabelText("Motion")).toHaveValue("motion-b1");
+      await late.finish(reply(motion("motion-b3", "meeting-2", "Move B three.")));
+
+      expect(within(screen.getByLabelText("Motion")).getAllByRole("option")).toHaveLength(3);
+      expect(screen.getByLabelText("Motion")).toHaveValue("motion-b1");
+    });
   });
 });
