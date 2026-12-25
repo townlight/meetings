@@ -4270,10 +4270,13 @@ function MeetingOutcomesWorkspace({
   const [assignedTo, setAssignedTo] = useState("Clerk's Office");
   const [message, setMessage] = useState<string | null>(null);
 
+  // Reset only when the meeting changes. `motions` is a new array on every parent render, so depending on it
+  // erased the save confirmation and could move the selection off a motion that was just captured.
+  // selectedMotion falls back to the first motion when nothing valid is selected.
   useEffect(() => {
-    setSelectedMotionId((current) => current && motions.some((motion) => motion.id === current) ? current : motions[0]?.id ?? "");
+    setSelectedMotionId("");
     setMessage(null);
-  }, [activeMeeting, motions]);
+  }, [activeMeeting.id]);
 
   if (viewState !== "success") {
     return <StateMessage state={viewState} context="meeting outcomes" apiError={apiError} />;
@@ -5008,10 +5011,13 @@ function MemberPacketWorkspace({
     })),
   );
 
+  // Reset only when the meeting changes. `motions` is a new array on every parent render, so depending on it
+  // erased the save confirmation and could move the selection off a motion that was just captured.
+  // selectedMotion falls back to the first motion when nothing valid is selected.
   useEffect(() => {
-    setSelectedMotionId((current) => current && motions.some((motion) => motion.id === current) ? current : motions[0]?.id ?? "");
+    setSelectedMotionId("");
     setMessage(null);
-  }, [activeMeeting, motions]);
+  }, [activeMeeting.id]);
 
   if (viewState !== "success") {
     return <StateMessage state={viewState} context="member packet" apiError={apiError} />;
