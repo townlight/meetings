@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 
 type ViewState = "success" | "loading" | "empty" | "error" | "partial";
 const SPEC_PAGE_IDS = [
@@ -4235,6 +4235,27 @@ function NoticeChecklistWorkspace({
   );
 }
 
+// Keeps one motion selected while it still exists, so a motion that arrives later cannot take its place.
+// The first motion is pinned during render, not in an effect: a late effect would see an old list.
+function usePinnedMotion(motions: MotionRecord[]) {
+  const [motionId, setMotionId] = useState(motions[0]?.id ?? "");
+  const selectedMotion = motions.find((motion) => motion.id === motionId) ?? motions[0];
+  const pinnedId = selectedMotion?.id ?? "";
+  if (pinnedId !== motionId) {
+    setMotionId(pinnedId);
+  }
+  return [selectedMotion, setMotionId] as const;
+}
+
+// Lets a save that ends late check that its meeting is still the one on screen before it changes the page.
+function useMeetingOnScreen(meetingId: string) {
+  const current = useRef(meetingId);
+  useEffect(() => {
+    current.current = meetingId;
+  }, [meetingId]);
+  return (id: string) => current.current === id;
+}
+
 function MeetingOutcomesWorkspace({
   viewState,
   apiError,
@@ -4263,18 +4284,16 @@ function MeetingOutcomesWorkspace({
   const [motionText, setMotionText] = useState("Move to adopt the annual fee schedule as presented.");
   const [secondedBy, setSecondedBy] = useState("Council Member Patel");
   const [actor, setActor] = useState("clerk@example.gov");
-  const [selectedMotionId, setSelectedMotionId] = useState(motions[0]?.id ?? "");
+  const [selectedMotion, setSelectedMotionId] = usePinnedMotion(motions);
+  const isMeetingOnScreen = useMeetingOnScreen(activeMeeting.id);
   const [voterName, setVoterName] = useState("Council Member Rivera");
   const [vote, setVote] = useState("aye");
   const [actionDescription, setActionDescription] = useState("Staff to prepare the signed resolution and publish the adopted action.");
   const [assignedTo, setAssignedTo] = useState("Clerk's Office");
   const [message, setMessage] = useState<string | null>(null);
 
-  // Reset only when the meeting changes. `motions` is a new array on every parent render, so depending on it
-  // erased the save confirmation and could move the selection off a motion that was just captured.
-  // selectedMotion falls back to the first motion when nothing valid is selected.
+  // Depend on the meeting only: `motions` is a new array on every parent render, which erased save confirmations.
   useEffect(() => {
-    setSelectedMotionId("");
     setMessage(null);
   }, [activeMeeting.id]);
 
@@ -4282,7 +4301,6 @@ function MeetingOutcomesWorkspace({
     return <StateMessage state={viewState} context="meeting outcomes" apiError={apiError} />;
   }
 
-  const selectedMotion = motions.find((motion) => motion.id === selectedMotionId) ?? motions[0];
   const meetingVotes = votes.filter((record) => motions.some((motion) => motion.id === record.motionId));
   const correctionCount = motions.filter((motion) => motion.correctionOfId).length + meetingVotes.filter((record) => record.correctionOfId).length;
 
@@ -4295,9 +4313,11 @@ function MeetingOutcomesWorkspace({
         actor: actor.trim(),
         seconded_by: secondedBy.trim(),
       });
+      if (!isMeetingOnScreen(activeMeeting.id)) return;
       setSelectedMotionId(record.id);
       setMessage(`Motion ${record.id} captured as an immutable meeting outcome. To fix wording later, append a correction record instead of editing this entry.`);
     } catch (error) {
+      if (!isMeetingOnScreen(activeMeeting.id)) return;
       setMessage(`${error instanceof Error ? error.message : "Motion capture failed."} Confirm the meeting exists, the clerk actor is present, and the motion text is ready for the official record, then retry.`);
     }
   }
@@ -4315,8 +4335,10 @@ function MeetingOutcomesWorkspace({
         vote: vote.trim(),
         actor: actor.trim(),
       });
+      if (!isMeetingOnScreen(activeMeeting.id)) return;
       setMessage(`Vote ${record.id} captured for ${record.voterName}. The vote is immutable; use a correction record if the roll call is clarified.`);
     } catch (error) {
+      if (!isMeetingOnScreen(activeMeeting.id)) return;
       setMessage(`${error instanceof Error ? error.message : "Vote capture failed."} Confirm the selected motion still exists, choose aye/nay/abstain/recusal/absent, then retry.`);
     }
   }
@@ -4335,8 +4357,10 @@ function MeetingOutcomesWorkspace({
         assigned_to: assignedTo.trim(),
         source_motion_id: selectedMotion.id,
       });
+      if (!isMeetingOnScreen(activeMeeting.id)) return;
       setMessage(`Action item ${record.id} opened for ${record.assignedTo ?? "unassigned staff"} and linked to motion ${selectedMotion.id}.`);
     } catch (error) {
+      if (!isMeetingOnScreen(activeMeeting.id)) return;
       setMessage(`${error instanceof Error ? error.message : "Action item create failed."} Capture the related motion first and verify the action source belongs to this meeting.`);
     }
   }
@@ -4994,14 +5018,13 @@ function MemberPacketWorkspace({
   setActiveMeetingId: (id: string) => void;
   onRecordVote: (motionId: string, payload: VotePayload) => Promise<VoteRecord>;
 }) {
-  const firstMotion = motions[0];
   const [memberName, setMemberName] = useState("Council Member Rivera");
-  const [selectedMotionId, setSelectedMotionId] = useState(firstMotion?.id ?? "");
+  const [selectedMotion, setSelectedMotionId] = usePinnedMotion(motions);
+  const isMeetingOnScreen = useMeetingOnScreen(activeMeeting.id);
   const [memberVote, setMemberVote] = useState("aye");
   const [conflictNote, setConflictNote] = useState("No financial conflict disclosed.");
   const [message, setMessage] = useState<string | null>(null);
   const canSeeStaffReports = Boolean(staffSession?.roles?.some((role) => ["clerk_admin", "meeting_editor", "archive_reader"].includes(role)));
-  const selectedMotion = motions.find((motion) => motion.id === selectedMotionId) ?? firstMotion;
   const selectedPacket = packetAssemblies[0];
   const visibleStaffReports = agendaItems.flatMap((item) =>
     item.sourceReferences.map((source) => ({
@@ -5011,11 +5034,8 @@ function MemberPacketWorkspace({
     })),
   );
 
-  // Reset only when the meeting changes. `motions` is a new array on every parent render, so depending on it
-  // erased the save confirmation and could move the selection off a motion that was just captured.
-  // selectedMotion falls back to the first motion when nothing valid is selected.
+  // Depend on the meeting only: `motions` is a new array on every parent render, which erased save confirmations.
   useEffect(() => {
-    setSelectedMotionId("");
     setMessage(null);
   }, [activeMeeting.id]);
 
@@ -5036,9 +5056,11 @@ function MemberPacketWorkspace({
         vote: memberVote.trim(),
         actor: memberName.trim(),
       });
+      if (!isMeetingOnScreen(activeMeeting.id)) return;
       const conflictText = memberVote === "recusal" ? ` Conflict note: ${conflictNote.trim() || "recusal recorded without extra note"}.` : "";
       setMessage(`Member record ${record.id} captured for ${record.voterName}: ${record.vote}.${conflictText}`);
     } catch (error) {
+      if (!isMeetingOnScreen(activeMeeting.id)) return;
       setMessage(`${error instanceof Error ? error.message : "Member vote capture failed."} Confirm the motion is still available, then retry or ask the clerk to record the conflict in the meeting outcome ledger.`);
     }
   }
