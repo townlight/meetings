@@ -8,7 +8,7 @@ For an existing city, make and verify a backup, close Townlight, run the signed 
 
 ## Linux server install
 
-Townlight Meetings can run as a standalone Docker Compose server on Linux. See [docs/install-linux.md](docs/install-linux.md) for requirements, install, ports, staff sign-in, backup and updates.
+Townlight Meetings can run as a standalone Docker Compose server on Linux. On Ubuntu 24.04 with Docker and the Compose plugin installed, run `./install.sh` in the repository root to create `.env`, build and start the stack, and wait for health (`./install.sh --dry-run` checks only). See [docs/install-linux.md](docs/install-linux.md) for requirements, install, ports, staff sign-in, backup and updates.
 
 ## Windows 1.9.2.1 historical shared staff release
 
