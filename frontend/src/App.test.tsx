@@ -1542,7 +1542,7 @@ describe("Townlight Meetings staff workspace", () => {
       { ...save, result: "error", response: failure },
     ]);
 
-    it.each(cases)("keeps the other meeting's page unchanged after a late $name $result", async ({ page, select, button, url, response, voteButton }) => {
+    it.each(cases)("keeps the other meeting's page unchanged after a late $name $result", async ({ page, select, button, url, result, response, voteButton }) => {
       const late = hold();
       const posts = useTwoMeetings({ [`POST ${url}`]: late.promise });
       render(<App />);
@@ -1559,11 +1559,38 @@ describe("Townlight Meetings staff workspace", () => {
       await late.finish(response);
 
       expect(screen.getByLabelText(select)).toHaveValue("motion-b2");
-      expect(saveMessage()).toBeNull();
+      if (result === "error") {
+        // The error names meeting A, so it cannot be read as an error of the open meeting.
+        expect(screen.getByRole("alert")).toHaveTextContent(/^Not saved for City Council - Regular Meeting \(.+\): .*Late save failed\./);
+      } else {
+        expect(saveMessage()).toBeNull();
+      }
       expect(typed).toHaveValue("Typed on B.");
       fireEvent.click(screen.getByRole("button", { name: voteButton }));
       expect(await screen.findByText(/vote-b captured for Council Member Rivera/)).toBeInTheDocument();
       expect(posts).toEqual([url, "/api/motions/motion-b2/votes"]);
+    });
+
+    it("shows every late error, also when the open meeting has no outcomes yet", async () => {
+      const lateMotion = hold();
+      const lateVote = hold();
+      useTwoMeetings({
+        "POST /api/meetings/meeting-1/motions": lateMotion.promise,
+        "POST /api/motions/motion-existing/votes": lateVote.promise,
+        "GET /api/meetings/meeting-2/motions": Promise.resolve(reply({ motions: [] })),
+      });
+      render(<App />);
+      await openPage(/Outcomes/);
+      await screen.findByRole("option", { name: "Move to approve sidewalk repairs." });
+      fireEvent.click(screen.getByRole("button", { name: "Capture motion" }));
+      fireEvent.click(screen.getByRole("button", { name: "Record vote" }));
+      switchTo("meeting-2");
+      await screen.findByRole("heading", { name: "No meeting outcomes data yet" });
+      await lateMotion.finish(failure);
+      await lateVote.finish(failure);
+
+      expect(screen.getByRole("heading", { name: "No meeting outcomes data yet" })).toBeInTheDocument();
+      expect(within(screen.getByRole("alert")).getAllByText(/^Not saved for City Council - Regular Meeting/)).toHaveLength(2);
     });
 
     it("keeps the default member vote on the first motion when a slow capture arrives", async () => {

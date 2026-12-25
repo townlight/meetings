@@ -4256,6 +4256,26 @@ function useMeetingOnScreen(meetingId: string) {
   return (id: string) => current.current === id;
 }
 
+// A failed save must never be silent. If another meeting is open by then, the error names the meeting it belongs to
+// and stays until the next save, separate from the open meeting's own message.
+function useSaveErrors(meeting: Meeting, isMeetingOnScreen: (id: string) => boolean, setMessage: (text: string) => void) {
+  const [lateErrors, setLateErrors] = useState<string[]>([]);
+  function showSaveError(text: string) {
+    if (isMeetingOnScreen(meeting.id)) {
+      setMessage(text);
+      return;
+    }
+    const when = meeting.scheduledStart ? ` (${formatDateTime(meeting.scheduledStart)})` : "";
+    setLateErrors((current) => [...current, `Not saved for ${meeting.body} - ${meeting.title}${when}: ${text}`]);
+  }
+  const lateErrorList = lateErrors.length > 0 && (
+    <div role="alert">
+      {lateErrors.map((text, index) => <p key={index} className="form-message">{text}</p>)}
+    </div>
+  );
+  return { lateErrorList, showSaveError, clearLateErrors: () => setLateErrors([]) };
+}
+
 function MeetingOutcomesWorkspace({
   viewState,
   apiError,
@@ -4292,13 +4312,20 @@ function MeetingOutcomesWorkspace({
   const [assignedTo, setAssignedTo] = useState("Clerk's Office");
   const [message, setMessage] = useState<string | null>(null);
 
+  const { lateErrorList, showSaveError, clearLateErrors } = useSaveErrors(activeMeeting, isMeetingOnScreen, setMessage);
+
   // Depend on the meeting only: `motions` is a new array on every parent render, which erased save confirmations.
   useEffect(() => {
     setMessage(null);
   }, [activeMeeting.id]);
 
   if (viewState !== "success") {
-    return <StateMessage state={viewState} context="meeting outcomes" apiError={apiError} />;
+    return (
+      <>
+        {lateErrorList}
+        <StateMessage state={viewState} context="meeting outcomes" apiError={apiError} />
+      </>
+    );
   }
 
   const meetingVotes = votes.filter((record) => motions.some((motion) => motion.id === record.motionId));
@@ -4307,6 +4334,7 @@ function MeetingOutcomesWorkspace({
   async function submitMotion(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage(null);
+    clearLateErrors();
     try {
       const record = await onCaptureMotion(activeMeeting.id, {
         text: motionText.trim(),
@@ -4317,14 +4345,14 @@ function MeetingOutcomesWorkspace({
       setSelectedMotionId(record.id);
       setMessage(`Motion ${record.id} captured as an immutable meeting outcome. To fix wording later, append a correction record instead of editing this entry.`);
     } catch (error) {
-      if (!isMeetingOnScreen(activeMeeting.id)) return;
-      setMessage(`${error instanceof Error ? error.message : "Motion capture failed."} Confirm the meeting exists, the clerk actor is present, and the motion text is ready for the official record, then retry.`);
+      showSaveError(`${error instanceof Error ? error.message : "Motion capture failed."} Confirm the meeting exists, the clerk actor is present, and the motion text is ready for the official record, then retry.`);
     }
   }
 
   async function submitVote(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage(null);
+    clearLateErrors();
     if (!selectedMotion) {
       setMessage("Vote capture is blocked because no motion exists yet. Capture the motion first, then record votes against that motion.");
       return;
@@ -4338,14 +4366,14 @@ function MeetingOutcomesWorkspace({
       if (!isMeetingOnScreen(activeMeeting.id)) return;
       setMessage(`Vote ${record.id} captured for ${record.voterName}. The vote is immutable; use a correction record if the roll call is clarified.`);
     } catch (error) {
-      if (!isMeetingOnScreen(activeMeeting.id)) return;
-      setMessage(`${error instanceof Error ? error.message : "Vote capture failed."} Confirm the selected motion still exists, choose aye/nay/abstain/recusal/absent, then retry.`);
+      showSaveError(`${error instanceof Error ? error.message : "Vote capture failed."} Confirm the selected motion still exists, choose aye/nay/abstain/recusal/absent, then retry.`);
     }
   }
 
   async function submitActionItem(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage(null);
+    clearLateErrors();
     if (!selectedMotion) {
       setMessage("Action item creation is blocked because action items must reference a captured meeting outcome. Capture the motion first, then create the follow-up.");
       return;
@@ -4360,8 +4388,7 @@ function MeetingOutcomesWorkspace({
       if (!isMeetingOnScreen(activeMeeting.id)) return;
       setMessage(`Action item ${record.id} opened for ${record.assignedTo ?? "unassigned staff"} and linked to motion ${selectedMotion.id}.`);
     } catch (error) {
-      if (!isMeetingOnScreen(activeMeeting.id)) return;
-      setMessage(`${error instanceof Error ? error.message : "Action item create failed."} Capture the related motion first and verify the action source belongs to this meeting.`);
+      showSaveError(`${error instanceof Error ? error.message : "Action item create failed."} Capture the related motion first and verify the action source belongs to this meeting.`);
     }
   }
 
@@ -4372,6 +4399,7 @@ function MeetingOutcomesWorkspace({
         title="Capture motions, roll-call votes, and follow-up actions."
         description="Build the official meeting record while the clerk can still see what is captured, what is missing, and why corrections must be append-only."
       />
+      {lateErrorList}
       <div className="metric-grid">
         <MetricCard label="Motions" value={String(motions.length)} note={motions.length ? "Captured in official sequence" : "Capture first motion"} tone={motions.length ? undefined : "warn"} />
         <MetricCard label="Votes" value={String(meetingVotes.length)} note={meetingVotes.length ? voteSummary(meetingVotes) : "Roll call not started"} tone={meetingVotes.length ? undefined : "warn"} />
@@ -5034,6 +5062,8 @@ function MemberPacketWorkspace({
     })),
   );
 
+  const { lateErrorList, showSaveError, clearLateErrors } = useSaveErrors(activeMeeting, isMeetingOnScreen, setMessage);
+
   // Depend on the meeting only: `motions` is a new array on every parent render, which erased save confirmations.
   useEffect(() => {
     setMessage(null);
@@ -5046,6 +5076,7 @@ function MemberPacketWorkspace({
   async function submitMemberVote(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage(null);
+    clearLateErrors();
     if (!selectedMotion) {
       setMessage("Member vote capture is blocked because no motion is available yet. Ask the clerk to capture the motion, then record the member vote or conflict.");
       return;
@@ -5060,8 +5091,7 @@ function MemberPacketWorkspace({
       const conflictText = memberVote === "recusal" ? ` Conflict note: ${conflictNote.trim() || "recusal recorded without extra note"}.` : "";
       setMessage(`Member record ${record.id} captured for ${record.voterName}: ${record.vote}.${conflictText}`);
     } catch (error) {
-      if (!isMeetingOnScreen(activeMeeting.id)) return;
-      setMessage(`${error instanceof Error ? error.message : "Member vote capture failed."} Confirm the motion is still available, then retry or ask the clerk to record the conflict in the meeting outcome ledger.`);
+      showSaveError(`${error instanceof Error ? error.message : "Member vote capture failed."} Confirm the motion is still available, then retry or ask the clerk to record the conflict in the meeting outcome ledger.`);
     }
   }
 
@@ -5072,6 +5102,7 @@ function MemberPacketWorkspace({
         title="Review packet history before voting."
         description="Members can scan packet contents, item history, staff-report visibility, and conflict/vote capture without exposing restricted public material."
       />
+      {lateErrorList}
       <div className="metric-grid">
         <MetricCard label="Packet version" value={selectedPacket ? String(selectedPacket.packetVersion) : "0"} note={selectedPacket ? selectedPacket.status : "No packet assembled"} tone={selectedPacket ? undefined : "warn"} />
         <MetricCard label="Item history" value={String(agendaItems.length)} note="Agenda intake and review records" />
