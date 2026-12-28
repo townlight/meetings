@@ -1,3 +1,5 @@
+Townlight Meetings, in the Townlight for Windows public beta, keeps agendas, packets, motions, votes and minutes together with their evidence for clerks and council staff. [A Fork Commons project](https://forkcommons.org/townlight.html#shipping-now).
+
 ## Windows 1.13.0.3 current release
 
 Townlight for Windows 1.13.0.3 is the current signed public beta. See the [release notes](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.3) and [acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/ACCEPTANCE-Windows-1.13.0.3.md).
