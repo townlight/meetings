@@ -5,6 +5,12 @@
 
 All notable changes to CivicMeetings (formerly CivicClerk) are documented here.
 
+## [Unreleased]
+
+### Added
+
+- Added ForkCommons Agent-Ready Standard v1.0 support on unreleased `main` paired with Townlight Core 1.3.0.dev5: runtime discovery (`/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), operator-managed public-agent policy and rate limits (`/api/v1/agent/policy`), scoped delegated `tl_agent_...` Bearer tokens (`/api/v1/agent/tokens`), the `POST /api/v1/agent/mcp` JSON-RPC endpoint (`meetings_health`, `meetings_public_calendar`), the bounded persisted agent audit log (`/api/v1/agent/audit`), and human-only gates blocking delegated agent tokens on staff, resident comment, and agent-administration routes. `install-manifest.json`, `docs/AGENT-API.md`, and `docs/llms.txt` document the Level 1 signed Windows 1.13.0.3 release and the unreleased `main` Level 3 surface.
+
 ## [1.0.9] - 2026-12-20
 
 - Pins Townlight Core 1.3.0.dev4 (adds `sharepoint` and `m365_mail` source types, core#121; collation-independent repeat catalog import, core#122). Part of Townlight for Windows 1.13.0.1.

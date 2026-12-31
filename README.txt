@@ -1,3 +1,5 @@
+Townlight Meetings, in the Townlight for Windows public beta, keeps agendas, packets, motions, votes and minutes together with their evidence for clerks and council staff. [A Fork Commons project](https://forkcommons.org/townlight.html#shipping-now).
+
 ## Windows 1.13.0.3 current release
 
 Townlight for Windows 1.13.0.3 is the current signed public beta. See the [release notes](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.3) and [acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/ACCEPTANCE-Windows-1.13.0.3.md).
@@ -11,6 +13,36 @@ For an existing city, make and verify a backup, close Townlight, run the signed 
 ## Linux server install
 
 Townlight Meetings can run as a standalone Docker Compose server on Linux. See [docs/install-linux.md](docs/install-linux.md) for requirements, install, ports, staff sign-in, backup and updates.
+
+## Agent-Ready discovery and operator controls
+
+Townlight Meetings implements the [ForkCommons Agent-Ready Standard v1.0](https://github.com/forkcommons/.github/blob/main/docs/AGENT-READY-STANDARD.md). The signed Windows 1.13.0.3 MSI (Townlight Meetings 1.0.9 with Townlight Core 1.3.0.dev4) is Level 1: `install-manifest.json` describes the verified download, checksums, silent install, headless bootstrap, and `/health`. Unreleased `main` (Townlight Meetings 1.0.9 with Townlight Core 1.3.0.dev5) adds Level 2 discovery and Level 3 operator-controlled delegated access. See [docs/AGENT-API.md](docs/AGENT-API.md) for the full endpoint, policy, MCP, and human-only gate reference.
+
+### For non-technical staff
+
+Nothing changes in the clerk workflow. Public read-only pages — the public portal, public meeting calendar, public meeting details, agenda/packet/minutes text downloads, and public archive search — are readable by automated assistants by default, while AI training crawlers are off. Resident comments and every staff action (creating meetings, editing agendas or packets, recording motions and votes, adopting minutes, publishing records, and administering agent access) require an authenticated human operator session; a delegated agent token can never perform them.
+
+### For technical teams
+
+- **Discovery (unreleased `main`):** `GET /robots.txt` (with `Content-Signal` reflecting live policy), `GET /llms.txt`, and `GET /api/v1/public/openapi.json` (public GET routes only, security schemes stripped).
+- **Public policy switch and rate limit:** `TOWNLIGHT_MEETINGS_PUBLIC_AGENTS_ENABLED` (default on), `TOWNLIGHT_MEETINGS_AI_TRAINING_ALLOWED` (default off), `TOWNLIGHT_MEETINGS_DELEGATED_AGENTS_ENABLED` (default off), and `TOWNLIGHT_MEETINGS_AGENT_RATE_LIMIT_PER_MINUTE` (default 60). Invalid values fail closed.
+- **Operator controls:** authenticated staff API routes at `/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, and `/api/v1/agent/audit`, secured by the existing staff session (bearer, trusted-header, OIDC with CSRF check, or local open mode). A dedicated Agent Access UI panel or CLI command is pending; the API routes are the complete control surface today.
+- **Delegated agents:** scoped `tl_agent_...` Bearer tokens (hashed at rest, revocable) call `POST /api/v1/agent/mcp` (JSON-RPC 2.0) with the `meetings_health` and `meetings_public_calendar` tools. Every authenticated call is recorded in the bounded persisted audit log.
+
+### Architecture
+
+```mermaid
+flowchart LR
+  Human["Human staff session"] -->|"Bearer / trusted header / OIDC / open mode"| Operator["Operator API /api/v1/agent/*"]
+  Operator -->|"policy + tokens + audit"| Store["AgentAccessStore sidecar"]
+  Agent["Delegated agent (tl_agent_...)"] -->|"POST /api/v1/agent/mcp"| MCP["MCP JSON-RPC endpoint"]
+  MCP --> Store
+  MCP --> Tools["meetings_health, meetings_public_calendar"]
+  Public["Public reader / live agent"] -->|"policy + rate limit"| Discovery["robots.txt, llms.txt, public OpenAPI"]
+  Public --> PublicRoutes["/public, /public/meetings, document .txt, /public/archive/search"]
+  Agent -.->|"403 human-only gate"| Blocked["Staff routes, resident comments, agent admin"]
+  PublicRoutes --> Archive["PublicArchiveStore"]
+```
 
 ## Windows 1.9.2.1 historical shared staff release
 

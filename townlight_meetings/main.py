@@ -15,6 +15,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import httpx
+from townlight_core.agent_ready import HumanOnlyAccessError, assert_human_only_route
 from townlight_core.auth import (
     AuthenticatedPrincipal,
     authorize_bearer_roles,
@@ -44,6 +45,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.exc import SQLAlchemyError
 
 from townlight_meetings import __version__
+from townlight_meetings.agent_ready import is_public_agent_read_path, mount_meetings_agent_ready
 from townlight_meetings.agenda_intake import AgendaIntakeRepository, AgendaReadinessStatus
 from townlight_meetings.agenda_lifecycle import AgendaItemRepository, AgendaItemStore
 from townlight_meetings.cc7_completeness import cc7_api_category_payload, cc7_frontend_page_payload
@@ -219,7 +221,14 @@ async def enforce_staff_api_access(request: Request, call_next):
         payload = exc.detail if isinstance(exc.detail, dict) else {"message": str(exc.detail)}
         return JSONResponse(status_code=exc.status_code, content={"detail": payload})
 
-    if not _is_staff_protected_path(request.url.path) or mode == STAFF_OPEN_MODE:
+    path = request.url.path
+    if not is_public_agent_read_path(path):
+        try:
+            assert_human_only_route(request)
+        except HumanOnlyAccessError as exc:
+            return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+
+    if not _is_staff_protected_path(path) or mode == STAFF_OPEN_MODE:
         return await call_next(request)
 
     try:
@@ -3351,6 +3360,9 @@ def _is_staff_protected_path(path: str) -> bool:
     if path in {
         "/",
         "/health",
+        "/robots.txt",
+        "/llms.txt",
+        "/api/v1/public/openapi.json",
         "/staff",
         "/staff/auth-readiness",
         "/staff/login",
@@ -3358,6 +3370,8 @@ def _is_staff_protected_path(path: str) -> bool:
         "/staff/logout",
         "/favicon.ico",
     }:
+        return False
+    if path == "/api/v1/agent" or path.startswith("/api/v1/agent/"):
         return False
     if path == "/public" or path.startswith("/public/"):
         return False
@@ -3567,3 +3581,6 @@ def _get_public_comments() -> PublicCommentRepository | PublicCommentStore:
         _public_comment_db_url = db_url
         _public_comment_repository = PublicCommentRepository(db_url=db_url)
     return _public_comment_repository
+
+
+mount_meetings_agent_ready(app)

@@ -60,6 +60,14 @@
       <ul class="landing-link-list"><li><a href="https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/Townlight-Windows-x64-1.13.0.3.msi">Windows 1.13.0.3 installer</a></li><li><a href="https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.3">Release catalog</a></li><li><a href="https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/SHA256SUMS-Windows-1.13.0.3.txt">SHA-256 checksums</a></li><li><a href="https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/ACCEPTANCE-Windows-1.13.0.3.md">Acceptance and limits</a></li></ul>
     </div>
   </section>
+  <section class="landing-section" aria-labelledby="agent-ready">
+    <div class="landing-wrap">
+      <div class="eyebrow">ForkCommons Agent-Ready Standard v1.0</div>
+      <h2 id="agent-ready">Agent-Ready discovery and operator controls</h2>
+      <p class="section-intro">The signed Windows 1.13.0.3 release is Agent-Ready Level 1 through <code>install-manifest.json</code> (download, checksums, silent install, headless bootstrap, and <code>/health</code>). Unreleased <code>main</code> pairs with Townlight Core 1.3.0.dev5 and adds Level 2 discovery (<code>/robots.txt</code>, <code>/llms.txt</code>, <code>/api/v1/public/openapi.json</code>) and Level 3 operator-controlled delegated access (<code>/api/v1/agent/policy</code>, <code>/api/v1/agent/tokens</code>, <code>/api/v1/agent/audit</code>, and <code>POST /api/v1/agent/mcp</code>). Public live-agent read access is on by default, AI training crawlers are off, and delegated agent tokens are off until a human operator mints one; staff actions and resident comments remain human-only.</p>
+      <ul class="landing-link-list"><li><a href="https://github.com/townlight/meetings/blob/main/install-manifest.json">Install manifest</a></li><li><a href="https://github.com/townlight/meetings/blob/main/docs/AGENT-API.md">Agent API and discovery guide</a></li><li><a href="https://github.com/townlight/meetings/blob/main/docs/llms.txt">llms.txt</a></li></ul>
+    </div>
+  </section>
   <section class="landing-section landing-band" aria-labelledby="previous-1-11-0-1">
     <div class="landing-wrap">
       <div class="eyebrow">Earlier release</div>

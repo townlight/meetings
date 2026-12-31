@@ -20,6 +20,9 @@ required=(
   SUPPORT.md
   .gitignore
   docs/index.html
+  install-manifest.json
+  docs/AGENT-API.md
+  docs/llms.txt
   docs/examples/deployment.env.example
   docs/browser-qa/milestone11-checklist.md
   docs/browser-qa/states.html
