@@ -313,6 +313,13 @@ def test_public_archive_search_treats_agent_token_as_public_reader() -> None:
     assert response.status_code == 200, response.text
     assert any(item["id"] == record_id for item in response.json()["results"])
 
+    # Token prefix matching is case-insensitive so an upper-case spelling of the
+    # same agent token is still treated as an anonymous public reader.
+    upper_headers = {"Authorization": f"Bearer {minted.json()['bearer_token'].upper()}"}
+    upper_response = client.get("/public/archive/search?q=Agent-Ready", headers=upper_headers)
+    assert upper_response.status_code == 200, upper_response.text
+    assert any(item["id"] == record_id for item in upper_response.json()["results"])
+
 
 def test_proxy_headers_isolate_resident_rate_limits_behind_nginx_and_ignore_untrusted_spoofing() -> None:
     from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware

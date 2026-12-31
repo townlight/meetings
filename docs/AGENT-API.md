@@ -69,5 +69,5 @@ Discovery/health paths (`/health`, `/robots.txt`, `/llms.txt`, `/api/v1/public/o
 
 ```bash
 python <forkcommons-.github>/tools/forkcommons-agent-check/agent_check.py verify-manifest install-manifest.json
-python <forkcommons-.github>/tools/forkcommons-agent-check/agent_check.py verify-live http://127.0.0.1:8000 --require-level 2 --public-openapi-path /api/v1/public/openapi.json
+python <forkcommons-.github>/tools/forkcommons-agent-check/agent_check.py verify-live http://127.0.0.1:8776 --require-level 2 --public-openapi-path /api/v1/public/openapi.json
 ```
