@@ -5,7 +5,7 @@ Townlight Meetings implements the [ForkCommons Agent-Ready Standard v1.0](https:
 - **Tagged Windows release `townlight-windows-v1.13.0.3` (`1.13.0.3`):** Level 1. `install-manifest.json` describes the signed `Townlight-Windows-x64-1.13.0.3.msi`, its `SHA256SUMS-Windows-1.13.0.3.txt`, silent installation, headless bootstrap, and the `/health` probe. The Windows 1.13.0.3 MSI ships Townlight Meetings 1.0.9 with Townlight Core 1.3.0.dev4.
 - **Unreleased `main` (Townlight Meetings 1.0.9 + Townlight Core 1.3.0.dev5):** Level 3. Adds runtime discovery endpoints (`/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), operator-managed public-agent policy and rate limits, scoped delegated Bearer tokens, the `POST /api/v1/agent/mcp` JSON-RPC endpoint, and the persisted agent audit log.
 
-> **Operator control surface status on unreleased `main`:** The Level 3 operator controls are exposed as authenticated staff API routes (`/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, `/api/v1/agent/audit`) secured by the existing Townlight Meetings staff session (bearer, trusted-header, OIDC, or local open mode). A dedicated Agent Access UI panel or CLI command is pending; the API routes are the complete control surface today.
+> **Operator control surface status on unreleased `main`:** The Level 3 operator controls are exposed as authenticated staff API routes (`/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, `/api/v1/agent/audit`) secured by the existing Townlight Meetings staff session (bearer, trusted-header, OIDC with CSRF check, or local open mode). In authenticated staff modes, only staff with the `clerk_admin` role can change policy or manage tokens. A dedicated Agent Access UI panel or CLI command is pending; the API routes are the complete control surface today.
 
 ## Default Operator Policy
 
@@ -33,11 +33,11 @@ The sidecar path resolves in this order: `TOWNLIGHT_MEETINGS_AGENT_ACCESS_PATH`,
 | `GET /public/meetings/{record_id}/{document_kind}.txt` | Public agenda, packet, or adopted-minutes text download (`agenda.txt`, `packet.txt`, `minutes.txt`), enforced by the public-agent policy switch and rate limit |
 | `GET /public/archive/search` | Public archive search JSON, enforced by the public-agent policy switch and rate limit |
 
-Resident comment intake and listing (`POST/GET /public/meetings/{record_id}/comments`) and staff comment review (`GET /public-comments/review-queue`) are intentionally outside the public agent allowlist. Disabling public agents never blocks resident comments, and delegated agent Bearer tokens are rejected on those routes with `403`.
+Resident comment intake and listing (`POST/GET /public/meetings/{record_id}/comments`) and staff comment review (`GET /public-comments/review-queue`) are intentionally outside the public agent allowlist. Residents post comments without a staff login; delegated agent Bearer tokens are rejected on those routes with `403`.
 
-> **OFF switch also affects human visitors on shared public routes:** Because `/public`, `/public/meetings`, `/public/meetings/{record_id}`, document `.txt` downloads, and `/public/archive/search` are the same public routes served to residents and live agents, setting `public_agents_enabled=false` returns `403 public_agents_disabled` to human browsers on those routes too until it is turned back on. Resident comments (`POST/GET /public/meetings/{record_id}/comments`), `/health`, and staff workflows are not affected. In Docker, the sidecar and policy live in the saved `agent_access` volume (`/data/agent-access/townlight-meetings.json`), so operator settings and tokens survive container rebuilds.
+> **OFF switch also affects human visitors on shared public routes:** Because `/public`, `/public/meetings`, `/public/meetings/{record_id}`, document `.txt` downloads, and `/public/archive/search` are the same public routes served to residents and live agents, setting `public_agents_enabled=false` returns `403 public_agents_disabled` to human browsers on those routes too until it is turned back on. `/health`, the resident comment API (`POST/GET /public/meetings/{record_id}/comments`), and staff workflows that do not call those shared public read routes keep working. Staff archive search (`/public/archive/search`) and the staff screen's public records list call blocked public routes and also return `403` until public agent access is turned back on. In Docker, the sidecar and policy live in the saved `agent_access` volume (`/data/agent-access/townlight-meetings.json`), so operator settings and tokens survive container rebuilds.
 
-Exceeding the per-minute sliding-window limit returns HTTP `429 Too Many Requests` with a `Retry-After` header and `{"error":{"code":"public_rate_limited",...}}`. `/health` is exempt from the public rate limit.
+Exceeding the per-minute sliding-window limit returns HTTP `429 Too Many Requests` with a `Retry-After` header and `{"error":{"code":"public_rate_limited",...}}`. `/health` is exempt from the public rate limit. Behind the bundled Docker nginx, the API trusts `172.28.0.10` for `X-Forwarded-For` by default; set `TOWNLIGHT_MEETINGS_TRUSTED_PROXIES` (comma-separated addresses) when an outer HTTPS proxy is in front so per-visitor limits stay separate.
 
 ## Level 3 Delegated Agent Access (Operator-Controlled, Default Off)
 
@@ -52,7 +52,7 @@ Available MCP tools (all require the `read` scope):
 | `meetings_health` | Return Townlight Meetings health status and version. |
 | `meetings_public_calendar` | Return the published public meeting calendar. |
 
-Every authenticated MCP call is recorded in the bounded persisted audit log (`GET /api/v1/agent/audit`) with `token_id`, `token_name`, `method`, `path_or_tool`, `outcome`, and `status_code`. `ping` calls update in-memory counters only and never evict tool-read audit entries. Revoking a token with `DELETE /api/v1/agent/tokens/{id}` immediately rejects further calls with `401 agent_token_revoked`.
+Every authenticated MCP tool call (except `ping`) is recorded in the bounded persisted audit log (`GET /api/v1/agent/audit`) with `token_id`, `token_name`, `method`, `path_or_tool`, `outcome`, and `status_code`. `ping` calls update in-memory counters only and never evict tool-read audit entries. Revoking a token with `DELETE /api/v1/agent/tokens/{id}` immediately rejects further calls with `401 agent_token_revoked`.
 
 ## Human-Only Gates
 

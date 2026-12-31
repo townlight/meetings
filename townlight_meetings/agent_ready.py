@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import PlainTextResponse
+from fastapi.routing import APIRoute, request_response
 from townlight_core.agent_ready import (
     AgentAccessStore,
     load_policy_from_env,
@@ -127,7 +129,52 @@ def require_agent_operator(request: Request) -> str:
         return "local-open-operator"
     _enforce_cookie_csrf(request, mode)
     principal = _authorize_staff_principal(request)
+    if "clerk_admin" not in principal.roles:
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "message": "Agent Access administration requires the clerk_admin staff role.",
+                "fix": "Sign in with a staff account that has the clerk_admin role.",
+            },
+        )
     return principal.subject
+
+
+def _wrap_llms_route(app: FastAPI) -> None:
+    """Disclose that operator controls are API-only until a dedicated UI/CLI ships."""
+    for route in app.router.routes:
+        if isinstance(route, APIRoute) and route.path == "/llms.txt" and "GET" in route.methods:
+            original = route.endpoint
+
+            def _llms_with_status(request: Request, _original: Any = original) -> Any:
+                response = _original(request)
+                if isinstance(response, PlainTextResponse) and response.status_code == 200:
+                    body = (
+                        response.body.decode("utf-8")
+                        if isinstance(response.body, bytes)
+                        else str(response.body)
+                    )
+                    body = body.replace(
+                        "host module supplies operator UI controls",
+                        "operator controls are API-only on unreleased main; dedicated UI/CLI pending",
+                    )
+                    body = body.replace(
+                        "Municipal publication windows, policy changes, and token administration",
+                        "Meeting publication, policy changes, and token administration",
+                    )
+                    body += (
+                        "\n## Operator Control Surface Status\n"
+                        "- Agent Access policy, token, and audit controls are API-only on unreleased "
+                        "`main`; a dedicated Agent Access UI panel or CLI is pending. In authenticated "
+                        "staff modes, only the `clerk_admin` role can administer agent access.\n"
+                    )
+                    return PlainTextResponse(body)
+                return response
+
+            route.endpoint = _llms_with_status
+            route.dependant.call = _llms_with_status
+            route.app = request_response(route.get_route_handler())
+            return
 
 
 def _meetings_health() -> dict[str, Any]:
@@ -206,4 +253,5 @@ def mount_meetings_agent_ready(app: FastAPI) -> AgentAccessStore:
         docs_url="https://townlight.github.io/manuals/meetings.html",
         repository_url="https://github.com/townlight/meetings",
     )
+    _wrap_llms_route(app)
     return store

@@ -36,10 +36,10 @@ def test_docker_compose_stack_declares_real_runtime_services() -> None:
     ):
         assert variable in compose
     assert '"psycopg2-binary>=2.9.0,<3.0.0"' in pyproject
-    assert "uvicorn\", \"townlight_meetings.main:app\"" in (ROOT / "Dockerfile.backend").read_text(encoding="utf-8")
+    assert "exec uvicorn townlight_meetings.main:app" in (ROOT / "Dockerfile.backend").read_text(encoding="utf-8")
     backend_dockerfile = (ROOT / "Dockerfile.backend").read_text(encoding="utf-8")
     assert "--proxy-headers" in backend_dockerfile
-    assert "--forwarded-allow-ips=172.28.0.10" in backend_dockerfile
+    assert "--forwarded-allow-ips=${TOWNLIGHT_MEETINGS_TRUSTED_PROXIES:-172.28.0.10}" in backend_dockerfile
     assert "celery -A townlight_meetings.worker worker" in compose
     assert "celery -A townlight_meetings.worker beat" in compose
     assert "wget -qO- http://127.0.0.1/" in compose
@@ -77,8 +77,10 @@ def test_docker_compose_stack_declares_real_runtime_services() -> None:
     ):
         assert variable in compose
     assert "agent_access:" in compose.split("volumes:", 1)[1]
-    assert "ipv4_address: 172.28.0.10" in compose
-    assert "subnet: 172.28.0.0/24" in compose
+    assert "ipv4_address: ${TOWNLIGHT_MEETINGS_FRONTEND_IP:-172.28.0.10}" in compose
+    assert "subnet: ${TOWNLIGHT_MEETINGS_DOCKER_SUBNET:-172.28.0.0/24}" in compose
+    assert "ip_range: ${TOWNLIGHT_MEETINGS_DOCKER_IP_RANGE:-172.28.0.128/25}" in compose
+    assert "TOWNLIGHT_MEETINGS_TRUSTED_PROXIES: ${TOWNLIGHT_MEETINGS_TRUSTED_PROXIES:-172.28.0.10}" in compose
 
 
 def test_docker_env_example_is_safe_for_local_rehearsal_only() -> None:
@@ -92,6 +94,10 @@ def test_docker_env_example_is_safe_for_local_rehearsal_only() -> None:
         "TOWNLIGHT_MEETINGS_AI_TRAINING_ALLOWED=false",
         "TOWNLIGHT_MEETINGS_DELEGATED_AGENTS_ENABLED=false",
         "TOWNLIGHT_MEETINGS_AGENT_RATE_LIMIT_PER_MINUTE=60",
+        "TOWNLIGHT_MEETINGS_DOCKER_SUBNET=172.28.0.0/24",
+        "TOWNLIGHT_MEETINGS_DOCKER_IP_RANGE=172.28.0.128/25",
+        "TOWNLIGHT_MEETINGS_FRONTEND_IP=172.28.0.10",
+        "TOWNLIGHT_MEETINGS_TRUSTED_PROXIES=172.28.0.10",
     ):
         assert variable in example
     install_docs = (ROOT / "docs" / "install-linux.md").read_text(encoding="utf-8")

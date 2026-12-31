@@ -17,14 +17,14 @@ Standard: ForkCommons Agent-Ready Standard v1.0
 - `/public/meetings/{record_id}/{document_kind}.txt`
 - `/public/archive/search`
 
-Disabling public agent access (`public_agents_enabled=false`) returns `403 public_agents_disabled` on these shared public routes for human browsers too until it is turned back on; `/health`, resident comments (`POST/GET /public/meetings/{record_id}/comments`), and staff workflows keep working. `/public/archive/search` treats an agent Bearer token as an anonymous public reader.
+Disabling public agent access (`public_agents_enabled=false`) returns `403 public_agents_disabled` on these shared public routes for human browsers too until it is turned back on; `/health`, the resident comment API (`POST/GET /public/meetings/{record_id}/comments`), and staff workflows that do not call these shared public routes keep working. Staff archive search (`/public/archive/search`) and the staff screen's public records list call blocked routes and also return `403`. Residents post comments without a staff login; agent Bearer tokens are rejected on comment routes. `/public/archive/search` treats an agent Bearer token as an anonymous public reader.
 
 ## Delegated Agent Access (Operator-Controlled, Default Off)
-- MCP JSON-RPC endpoint: `POST /api/v1/agent/mcp` (requires scoped `Authorization: Bearer tl_agent_...` token and operator opt-in; operator controls are exposed through the authenticated staff session on unreleased `main`).
+- MCP JSON-RPC endpoint: `POST /api/v1/agent/mcp` (requires scoped `Authorization: Bearer tl_agent_...` token and operator opt-in; operator controls are exposed through the authenticated `clerk_admin` staff session on unreleased `main`; API-only, dedicated UI/CLI pending).
 - Operator controls (human operator session only; API-only on unreleased `main`, dedicated UI/CLI pending): `/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, `/api/v1/agent/audit`.
 
 ## Human-Only Gates
-- Municipal publication windows, policy changes, and token administration require an authenticated human operator session and are blocked for agent Bearer tokens.
+- Meeting publication, policy changes, and token administration require an authenticated `clerk_admin` human operator session and are blocked for agent Bearer tokens.
 - Meeting creation, agenda, packet, notice, motion, vote, minutes, and publication actions require an authenticated staff session and are blocked for agent Bearer tokens.
 - Resident comment submission and review routes (`/public/meetings/{record_id}/comments`, `/public-comments/*`) are outside the public agent allowlist and blocked for agent Bearer tokens.
 - Staff sign-in, administration, and integration routes (`/staff/*`, `/admin/*`, `/minutes/*`, `/integrations/*`, `/openapi.json`, `/docs`, `/redoc`) require a human session and are blocked for agent Bearer tokens.

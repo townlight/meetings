@@ -375,3 +375,116 @@ def test_env_policy_typo_fails_closed_and_sidecar_precedence(
     monkeypatch.delenv("LOCALAPPDATA", raising=False)
     if os.name == "nt":
         assert resolve_agent_access_path().name == "townlight-meetings.json"
+
+
+def test_proxy_headers_isolate_residents_behind_outer_https_proxy_when_trusted() -> None:
+    from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+
+    app.state.agent_access_store.update_policy(rate_limit_per_minute=1)
+
+    # With the outer HTTPS proxy trusted alongside the bundled nginx, the real
+    # resident address is used rather than the outer proxy address.
+    trusted = ProxyHeadersMiddleware(app, trusted_hosts=["172.28.0.10", "172.28.0.20"])
+    client = TestClient(trusted, client=("172.28.0.10", 50000))
+    first = client.get("/public/meetings", headers={"X-Forwarded-For": "203.0.113.40, 172.28.0.20"})
+    assert first.status_code == 200
+    second = client.get("/public/meetings", headers={"X-Forwarded-For": "203.0.113.40, 172.28.0.20"})
+    assert second.status_code == 429
+    other = client.get("/public/meetings", headers={"X-Forwarded-For": "203.0.113.41, 172.28.0.20"})
+    assert other.status_code == 200
+
+    # If the outer proxy is not trusted, residents behind it share the outer proxy's limit.
+    untrusted = ProxyHeadersMiddleware(app, trusted_hosts=["172.28.0.10"])
+    untrusted_client = TestClient(untrusted, client=("172.28.0.10", 50000))
+    first_shared = untrusted_client.get(
+        "/public/meetings", headers={"X-Forwarded-For": "203.0.113.50, 172.28.0.20"}
+    )
+    assert first_shared.status_code == 200
+    second_shared = untrusted_client.get(
+        "/public/meetings", headers={"X-Forwarded-For": "203.0.113.51, 172.28.0.20"}
+    )
+    assert second_shared.status_code == 429
+
+
+def test_operator_requires_clerk_admin_role_in_authenticated_modes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from townlight_meetings import main as main_module
+
+    monkeypatch.setenv(main_module.STAFF_AUTH_MODE_ENV_VAR, main_module.STAFF_BEARER_MODE)
+    monkeypatch.setenv(
+        main_module.STAFF_AUTH_TOKEN_ROLES_ENV_VAR,
+        '{"editor-token": ["meeting_editor"], "admin-token": ["clerk_admin"]}',
+    )
+    client = _client("198.51.100.17")
+    editor = client.put(
+        "/api/v1/agent/policy",
+        json={"public_agents_enabled": False},
+        headers={"Authorization": "Bearer editor-token"},
+    )
+    assert editor.status_code == 403
+    assert "clerk_admin" in editor.text
+    admin = client.put(
+        "/api/v1/agent/policy",
+        json={"public_agents_enabled": True},
+        headers={"Authorization": "Bearer admin-token"},
+    )
+    assert admin.status_code == 200
+    assert admin.json()["public_agents_enabled"] is True
+
+
+def test_operator_cookie_csrf_blocks_cross_origin_admin_writes_in_oidc_mode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from fastapi import HTTPException
+    from starlette.requests import Request
+
+    from townlight_meetings import main as main_module
+
+    class _Principal:
+        subject = "clerk@example.gov"
+        roles = ("clerk_admin",)
+
+    monkeypatch.setattr(main_module, "_get_staff_auth_mode", lambda: "oidc")
+    monkeypatch.setattr(main_module, "_authorize_staff_principal", lambda request: _Principal())
+
+    def _request(headers: dict[str, str]) -> Request:
+        raw_headers = [
+            (key.lower().encode("latin-1"), value.encode("latin-1"))
+            for key, value in headers.items()
+        ]
+        return Request(
+            {
+                "type": "http",
+                "method": "PUT",
+                "path": "/api/v1/agent/policy",
+                "headers": raw_headers,
+            }
+        )
+
+    cross_origin = _request({"host": "clerk.example.gov", "origin": "https://evil.example"})
+    with pytest.raises(HTTPException) as excinfo:
+        require_agent_operator(cross_origin)
+    assert excinfo.value.status_code == 403
+    assert "CSRF" in str(excinfo.value.detail)
+
+    same_origin = _request({"host": "clerk.example.gov", "origin": "https://clerk.example.gov"})
+    assert require_agent_operator(same_origin) == "clerk@example.gov"
+
+    explicit_header = _request(
+        {"host": "clerk.example.gov", "x-requested-with": "townlight-meetings"}
+    )
+    assert require_agent_operator(explicit_header) == "clerk@example.gov"
+
+    bearer = _request({"host": "clerk.example.gov", "authorization": "Bearer token"})
+    assert require_agent_operator(bearer) == "clerk@example.gov"
+
+
+def test_live_llms_discloses_api_only_operator_controls() -> None:
+    client = _client("198.51.100.18")
+    response = client.get("/llms.txt")
+    assert response.status_code == 200
+    assert "supplies operator UI controls" not in response.text
+    assert "API-only on unreleased" in response.text
+    assert "clerk_admin" in response.text
+    assert "Meeting publication, policy changes, and token administration" in response.text
