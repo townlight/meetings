@@ -68,6 +68,11 @@ services:
       TOWNLIGHT_MEETINGS_NOTICE_CHECKLIST_DB_URL: postgresql+psycopg2://${TOWNLIGHT_MEETINGS_POSTGRES_USER:-townlight_meetings}:${TOWNLIGHT_MEETINGS_POSTGRES_PASSWORD:-townlight_meetings}@postgres:5432/${TOWNLIGHT_MEETINGS_POSTGRES_DB:-townlight_meetings}
       TOWNLIGHT_MEETINGS_VENDOR_SYNC_DB_URL: postgresql+psycopg2://${TOWNLIGHT_MEETINGS_POSTGRES_USER:-townlight_meetings}:${TOWNLIGHT_MEETINGS_POSTGRES_PASSWORD:-townlight_meetings}@postgres:5432/${TOWNLIGHT_MEETINGS_POSTGRES_DB:-townlight_meetings}
       TOWNLIGHT_MEETINGS_EXPORT_ROOT: /data/exports
+      TOWNLIGHT_MEETINGS_AGENT_ACCESS_PATH: /data/agent-access/townlight-meetings.json
+      TOWNLIGHT_MEETINGS_PUBLIC_AGENTS_ENABLED: ${TOWNLIGHT_MEETINGS_PUBLIC_AGENTS_ENABLED:-true}
+      TOWNLIGHT_MEETINGS_AI_TRAINING_ALLOWED: ${TOWNLIGHT_MEETINGS_AI_TRAINING_ALLOWED:-false}
+      TOWNLIGHT_MEETINGS_DELEGATED_AGENTS_ENABLED: ${TOWNLIGHT_MEETINGS_DELEGATED_AGENTS_ENABLED:-false}
+      TOWNLIGHT_MEETINGS_AGENT_RATE_LIMIT_PER_MINUTE: ${TOWNLIGHT_MEETINGS_AGENT_RATE_LIMIT_PER_MINUTE:-60}
       TOWNLIGHT_MEETINGS_REDIS_URL: redis://redis:6379/0
       TOWNLIGHT_MEETINGS_OLLAMA_BASE_URL: http://ollama:11434
       TOWNLIGHT_CORE_LLM_PROVIDER: ollama
@@ -94,6 +99,7 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - exports:/data/exports
+      - agent_access:/data/agent-access
     depends_on:
       postgres:
         condition: service_healthy
@@ -146,6 +152,9 @@ services:
     restart: unless-stopped
     ports:
       - "${TOWNLIGHT_MEETINGS_WEB_PORT:-8081}:80"
+    networks:
+      default:
+        ipv4_address: 172.28.0.10
     depends_on:
       api:
         condition: service_healthy
@@ -160,3 +169,10 @@ volumes:
   redisdata:
   ollamadata:
   exports:
+  agent_access:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24

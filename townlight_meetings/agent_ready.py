@@ -188,6 +188,8 @@ def mount_meetings_agent_ready(app: FastAPI) -> AgentAccessStore:
             "/notice-checklists/",
             "/vendor-live-sync/",
             "/public-comments/",
+            "/minutes/",
+            "/integrations/",
         ),
         mcp_tools={
             "meetings_health": (

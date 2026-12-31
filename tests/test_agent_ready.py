@@ -288,6 +288,46 @@ def test_human_only_gate_blocks_agent_tokens_on_staff_and_comment_routes() -> No
         assert client.get(path, headers=agent_headers).status_code == 200, path
 
 
+def test_public_archive_search_treats_agent_token_as_public_reader() -> None:
+    record_id = _publish_public_record()
+    client = _client("198.51.100.17")
+    minted = client.post(
+        "/api/v1/agent/tokens",
+        json={"name": "archive-search-agent", "scopes": ["read"]},
+    )
+    assert minted.status_code == 201
+    agent_headers = {"Authorization": f"Bearer {minted.json()['bearer_token']}"}
+
+    # Delegated access is still disabled by default; the public route treats the
+    # agent token as an anonymous public reader and returns public results.
+    response = client.get("/public/archive/search?q=Agent-Ready", headers=agent_headers)
+    assert response.status_code == 200, response.text
+    assert any(item["id"] == record_id for item in response.json()["results"])
+
+
+def test_proxy_headers_isolate_resident_rate_limits_behind_nginx_and_ignore_untrusted_spoofing() -> None:
+    from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+
+    wrapped = ProxyHeadersMiddleware(app, trusted_hosts=["172.28.0.10"])
+    app.state.agent_access_store.update_policy(rate_limit_per_minute=1)
+
+    # Two residents behind the nginx frontend (172.28.0.10) each get their own limit.
+    proxy_client = TestClient(wrapped, client=("172.28.0.10", 50000))
+    first = proxy_client.get("/public/meetings", headers={"X-Forwarded-For": "203.0.113.10"})
+    assert first.status_code == 200
+    second = proxy_client.get("/public/meetings", headers={"X-Forwarded-For": "203.0.113.10"})
+    assert second.status_code == 429
+    other = proxy_client.get("/public/meetings", headers={"X-Forwarded-For": "203.0.113.11"})
+    assert other.status_code == 200
+
+    # A direct untrusted client cannot spoof X-Forwarded-For to reset its limit.
+    direct_client = TestClient(wrapped, client=("198.51.100.30", 50000))
+    direct_first = direct_client.get("/public/meetings", headers={"X-Forwarded-For": "203.0.113.20"})
+    assert direct_first.status_code == 200
+    direct_second = direct_client.get("/public/meetings", headers={"X-Forwarded-For": "203.0.113.21"})
+    assert direct_second.status_code == 429
+
+
 @pytest.mark.uses_townlight_meetings_default_staff_mode
 def test_operator_requires_human_staff_session_in_default_mode() -> None:
     client = _client("198.51.100.16")

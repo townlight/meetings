@@ -100,7 +100,7 @@ desktop state.
 ## Upstream Pin
 
 The current dependency commit is
-`c1e2bbc9d27ca725f900e447ac6ac61ac5776135`, distribution `townlight-core`
+`4a4d64cf742eeeadfef06dc05e68e6758cc40278`, distribution `townlight-core`
 1.3.0.dev5 and principal import `townlight_core`. The bootstrap rejects stale
 or modified provider sources. Current package-index publication is not assumed.
 

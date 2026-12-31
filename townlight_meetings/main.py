@@ -2607,6 +2607,10 @@ async def public_archive_search(
 def _resolve_archive_search_principal(
     credentials: HTTPAuthorizationCredentials | None,
 ) -> AuthenticatedPrincipal | None:
+    # Delegated agent tokens (tl_agent_...) are not staff credentials; treat them
+    # as an anonymous public reader so public archive search stays reachable.
+    if credentials is not None and credentials.credentials.strip().startswith("tl_agent_"):
+        return None
     return resolve_optional_bearer_roles(
         credentials,
         service_name="Townlight Meetings",

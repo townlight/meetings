@@ -23,7 +23,7 @@ The sidecar path resolves in this order: `TOWNLIGHT_MEETINGS_AGENT_ACCESS_PATH`,
 
 | Method & Path | Purpose |
 | :--- | :--- |
-| `GET/HEAD /health` | JSON liveness probe (`{"status":"ok","service":"townlight_meetings","version":"1.0.9"}`); always available |
+| `GET/HEAD /health` | JSON liveness probe (`{"status":"ok","service":"townlight_meetings","version":"1.0.9","townlight_core":"1.3.0.dev5"}`); always available |
 | `GET/HEAD /robots.txt` | Crawler rules with `Content-Signal` matching active policy and `Allow` before `Disallow`; always available |
 | `GET/HEAD /llms.txt` | Plain-Markdown overview, public routes, operator controls, and human-only gates (`403 public_agents_disabled` when off) |
 | `GET/HEAD /api/v1/public/openapi.json` | Filtered OpenAPI 3.1 schema containing only public GET routes (`/health`, `/public`, `/public/meetings`, `/public/meetings/{record_id}`, `/public/meetings/{record_id}/{document_kind}.txt`, `/public/archive/search`), with security schemes and requirements stripped (`403` when off) |
@@ -34,6 +34,8 @@ The sidecar path resolves in this order: `TOWNLIGHT_MEETINGS_AGENT_ACCESS_PATH`,
 | `GET /public/archive/search` | Public archive search JSON, enforced by the public-agent policy switch and rate limit |
 
 Resident comment intake and listing (`POST/GET /public/meetings/{record_id}/comments`) and staff comment review (`GET /public-comments/review-queue`) are intentionally outside the public agent allowlist. Disabling public agents never blocks resident comments, and delegated agent Bearer tokens are rejected on those routes with `403`.
+
+> **OFF switch also affects human visitors on shared public routes:** Because `/public`, `/public/meetings`, `/public/meetings/{record_id}`, document `.txt` downloads, and `/public/archive/search` are the same public routes served to residents and live agents, setting `public_agents_enabled=false` returns `403 public_agents_disabled` to human browsers on those routes too until it is turned back on. Resident comments (`POST/GET /public/meetings/{record_id}/comments`), `/health`, and staff workflows are not affected. In Docker, the sidecar and policy live in the saved `agent_access` volume (`/data/agent-access/townlight-meetings.json`), so operator settings and tokens survive container rebuilds.
 
 Exceeding the per-minute sliding-window limit returns HTTP `429 Too Many Requests` with a `Retry-After` header and `{"error":{"code":"public_rate_limited",...}}`. `/health` is exempt from the public rate limit.
 
@@ -56,12 +58,12 @@ Every authenticated MCP call is recorded in the bounded persisted audit log (`GE
 
 The following routes are blocked for delegated `tl_agent_...` Bearer tokens with `403` (`This operation requires a human operator session.`), even when delegated access is enabled:
 
-- Meeting creation, agenda, packet, notice, motion, vote, minutes, and publication actions (`/meetings/*`, `/motions/*`, `/votes/*`, `/imports/*`, `/agenda-items/*`, `/agenda-intake/*`, `/meeting-bodies/*`, `/packet-assemblies/*`, `/notice-checklists/*`, `/vendor-live-sync/*`)
+- Meeting creation, agenda, packet, notice, motion, vote, minutes, and publication actions (`/meetings/*`, `/motions/*`, `/votes/*`, `/imports/*`, `/agenda-items/*`, `/agenda-intake/*`, `/meeting-bodies/*`, `/packet-assemblies/*`, `/notice-checklists/*`, `/vendor-live-sync/*`, `/minutes/*`, `/integrations/*`)
 - Resident comment intake and review (`/public/meetings/{record_id}/comments`, `/public-comments/*`)
 - Agent Access policy, token, and audit administration (`/api/v1/agent/policy`, `/api/v1/agent/tokens`, `/api/v1/agent/audit`)
 - Staff sign-in, user, role, and administration routes (`/staff/*`, `/admin/*`, `/openapi.json`, `/docs`, `/redoc`)
 
-Discovery/health paths (`/health`, `/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), public read-only routes, and the MCP endpoint `/api/v1/agent/mcp` remain reachable with an agent Bearer token.
+Discovery/health paths (`/health`, `/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), public read-only routes (including `/public/archive/search`, where an agent Bearer token is treated as an anonymous public reader), and the MCP endpoint `/api/v1/agent/mcp` remain reachable with an agent Bearer token.
 
 ## Verifying Locally
 

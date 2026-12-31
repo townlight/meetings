@@ -106,7 +106,7 @@ Townlight Meetings implements the [ForkCommons Agent-Ready Standard v1.0](https:
 
 ### For non-technical staff
 
-Nothing changes in the clerk workflow. Public read-only pages — the public portal, public meeting calendar, public meeting details, agenda/packet/minutes text downloads, and public archive search — are readable by automated assistants by default, while AI training crawlers are off. Resident comments and every staff action (creating meetings, editing agendas or packets, recording motions and votes, adopting minutes, publishing records, and administering agent access) require an authenticated human operator session; a delegated agent token can never perform them.
+Nothing changes in the clerk workflow. Public read-only pages — the public portal, public meeting calendar, public meeting details, agenda/packet/minutes text downloads, and public archive search — are readable by automated assistants by default, while AI training crawlers are off. Resident comments and every staff action (creating meetings, editing agendas or packets, recording motions and votes, adopting minutes, publishing records, and administering agent access) require an authenticated human operator session; a delegated agent token can never perform them. An operator can turn public agent access off; because those public pages are shared with residents, turning it off also returns a refusal to human browsers on the public portal and public read pages until it is turned back on, while resident comments and staff workflows keep working.
 
 ### For technical teams
 

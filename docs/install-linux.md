@@ -153,7 +153,7 @@ docker compose exec ollama ollama pull gemma4:e4b
 
 ## What to back up
 
-Data lives in Docker named volumes and survives restarts and rebuilds. The Compose project name defaults to the folder name (`meetings`), so on a clone in `~/meetings` the volumes are `meetings_pgdata` (PostgreSQL 17 database), `meetings_exports` (packet and export files, mounted at `/data/exports` in the API and worker), `meetings_redisdata` and `meetings_ollamadata` (pulled AI models). Check the names with `docker volume ls`. `docker compose down` keeps the volumes; `docker compose down -v` deletes them and all data.
+Data lives in Docker named volumes and survives restarts and rebuilds. The Compose project name defaults to the folder name (`meetings`), so on a clone in `~/meetings` the volumes are `meetings_pgdata` (PostgreSQL 17 database), `meetings_exports` (packet and export files, mounted at `/data/exports` in the API and worker), `meetings_agent_access` (Agent-Ready policy, hashed delegated tokens, and audit log, mounted at `/data/agent-access` in the API only via `TOWNLIGHT_MEETINGS_AGENT_ACCESS_PATH=/data/agent-access/townlight-meetings.json`), `meetings_redisdata` and `meetings_ollamadata` (pulled AI models). Check the names with `docker volume ls`. `docker compose down` keeps the volumes; `docker compose down -v` deletes them and all data. Agent-Ready policy defaults (`TOWNLIGHT_MEETINGS_PUBLIC_AGENTS_ENABLED`, `TOWNLIGHT_MEETINGS_AI_TRAINING_ALLOWED`, `TOWNLIGHT_MEETINGS_DELEGATED_AGENTS_ENABLED`, `TOWNLIGHT_MEETINGS_AGENT_RATE_LIMIT_PER_MINUTE`) can be set in `.env`; once the saved sidecar exists, the saved policy wins over environment variables.
 
 Back up on a schedule:
 
@@ -175,12 +175,21 @@ Back up on a schedule:
 
   Adjust `meetings_exports` to your project's volume name from `docker volume ls`.
 
+- **Agent Access policy, tokens, and audit log** — the `agent_access` volume:
+
+  ```bash
+  docker run --rm -v meetings_agent_access:/data:ro -v "$PWD":/backup alpine tar czf /backup/agent_access_$(date +%Y%m%d).tar.gz -C /data .
+  ```
+
+  Adjust `meetings_agent_access` to your project's volume name from `docker volume ls`.
+
 Restore into a running stack (stop the writers first):
 
 ```bash
 docker compose stop api worker beat
 gunzip -c backup_YYYYMMDD.sql.gz | docker compose exec -T postgres psql -U townlight_meetings townlight_meetings
 docker run --rm -v meetings_exports:/data -v "$PWD":/backup alpine tar xzf /backup/exports_YYYYMMDD.tar.gz -C /data
+docker run --rm -v meetings_agent_access:/data -v "$PWD":/backup alpine tar xzf /backup/agent_access_YYYYMMDD.tar.gz -C /data
 docker compose up -d
 ```
 
@@ -199,7 +208,7 @@ There is no automatic updater. To update to newer source:
    docker compose up -d --build
    ```
 
-   Compose rebuilds the backend and frontend images, recreates the changed containers and keeps the existing volumes, so your database, exports and pulled models stay. On a new database the app creates its tables on startup; Compose does not run schema migrations automatically, so check `CHANGELOG.md` and back up before updating a stack that already holds data.
+   Compose rebuilds the backend and frontend images, recreates the changed containers and keeps the existing volumes, so your database, exports, Agent Access policy/tokens/audit, and pulled models stay. On a new database the app creates its tables on startup; Compose does not run schema migrations automatically, so check `CHANGELOG.md` and back up before updating a stack that already holds data.
 
 ## Stopping, starting and checking
 

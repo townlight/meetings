@@ -37,6 +37,9 @@ def test_docker_compose_stack_declares_real_runtime_services() -> None:
         assert variable in compose
     assert '"psycopg2-binary>=2.9.0,<3.0.0"' in pyproject
     assert "uvicorn\", \"townlight_meetings.main:app\"" in (ROOT / "Dockerfile.backend").read_text(encoding="utf-8")
+    backend_dockerfile = (ROOT / "Dockerfile.backend").read_text(encoding="utf-8")
+    assert "--proxy-headers" in backend_dockerfile
+    assert "--forwarded-allow-ips=172.28.0.10" in backend_dockerfile
     assert "celery -A townlight_meetings.worker worker" in compose
     assert "celery -A townlight_meetings.worker beat" in compose
     assert "wget -qO- http://127.0.0.1/" in compose
@@ -51,11 +54,31 @@ def test_docker_compose_stack_declares_real_runtime_services() -> None:
     assert "/data/connector-imports:ro" not in beat_service
     nginx = (ROOT / "docker" / "nginx.conf").read_text(encoding="utf-8")
     assert "proxy_pass http://api:8776/;" in nginx
+    assert "location /api/v1/" in nginx
+    assert "location = /robots.txt" in nginx
+    assert "location = /llms.txt" in nginx
+    assert "location = /health" in nginx
+    assert "location = /api/v1/public/openapi.json" in nginx
     assert "location = /public" in nginx
     assert "location /public/" in nginx
     assert "location = /staff/auth-readiness" in nginx
     assert "location = /staff/session" in nginx
     assert "try_files /index.html =404;" in nginx
+
+    assert "agent_access:/data/agent-access" in api_service
+    assert "agent_access:/data/agent-access" not in worker_service
+    assert "agent_access:/data/agent-access" not in beat_service
+    assert "TOWNLIGHT_MEETINGS_AGENT_ACCESS_PATH: /data/agent-access/townlight-meetings.json" in compose
+    for variable in (
+        "TOWNLIGHT_MEETINGS_PUBLIC_AGENTS_ENABLED",
+        "TOWNLIGHT_MEETINGS_AI_TRAINING_ALLOWED",
+        "TOWNLIGHT_MEETINGS_DELEGATED_AGENTS_ENABLED",
+        "TOWNLIGHT_MEETINGS_AGENT_RATE_LIMIT_PER_MINUTE",
+    ):
+        assert variable in compose
+    assert "agent_access:" in compose.split("volumes:", 1)[1]
+    assert "ipv4_address: 172.28.0.10" in compose
+    assert "subnet: 172.28.0.0/24" in compose
 
 
 def test_docker_env_example_is_safe_for_local_rehearsal_only() -> None:
@@ -64,6 +87,16 @@ def test_docker_env_example_is_safe_for_local_rehearsal_only() -> None:
     assert "TOWNLIGHT_MEETINGS_POSTGRES_PASSWORD=change-this-before-shared-use" in example
     assert "TOWNLIGHT_MEETINGS_STAFF_AUTH_MODE=protected" in example
     assert "Do not commit a real .env file" in example
+    for variable in (
+        "TOWNLIGHT_MEETINGS_PUBLIC_AGENTS_ENABLED=true",
+        "TOWNLIGHT_MEETINGS_AI_TRAINING_ALLOWED=false",
+        "TOWNLIGHT_MEETINGS_DELEGATED_AGENTS_ENABLED=false",
+        "TOWNLIGHT_MEETINGS_AGENT_RATE_LIMIT_PER_MINUTE=60",
+    ):
+        assert variable in example
+    install_docs = (ROOT / "docs" / "install-linux.md").read_text(encoding="utf-8")
+    assert "meetings_agent_access" in install_docs
+    assert "TOWNLIGHT_MEETINGS_AGENT_ACCESS_PATH" in install_docs
 
 
 def test_celery_worker_module_has_healthcheck_task() -> None:
