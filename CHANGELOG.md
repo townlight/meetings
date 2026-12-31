@@ -9,7 +9,11 @@ All notable changes to CivicMeetings (formerly CivicClerk) are documented here.
 
 ### Added
 
-- Added ForkCommons Agent-Ready Standard v1.0 support on unreleased `main` paired with Townlight Core 1.3.0.dev5: runtime discovery (`/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), operator-managed public-agent policy and rate limits (`/api/v1/agent/policy`), scoped delegated `tl_agent_...` Bearer tokens (`/api/v1/agent/tokens`), the `POST /api/v1/agent/mcp` JSON-RPC endpoint (`meetings_health`, `meetings_public_calendar`), the bounded persisted agent audit log (`/api/v1/agent/audit`), and human-only gates blocking delegated agent tokens on staff, resident comment, and agent-administration routes. `install-manifest.json`, `docs/AGENT-API.md`, and `docs/llms.txt` document the Level 1 signed Windows 1.13.0.3 release and the unreleased `main` Level 3 surface.
+- Added ForkCommons Agent-Ready Standard v1.0 support on unreleased `main` paired with Townlight Core 1.3.0.dev6: runtime discovery (`/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`), operator-managed public-agent policy and rate limits (`/api/v1/agent/policy`), scoped delegated `tl_agent_...` Bearer tokens (`/api/v1/agent/tokens`), the `POST /api/v1/agent/mcp` JSON-RPC endpoint (`meetings_health`, `meetings_public_calendar`), the bounded persisted agent audit log (`/api/v1/agent/audit`), and human-only gates blocking delegated agent tokens on staff, resident comment, and agent-administration routes. `install-manifest.json`, `docs/AGENT-API.md`, and `docs/llms.txt` document the Level 1 signed Windows 1.13.0.3 release and the unreleased `main` Level 3 surface.
+
+### Changed
+
+- Pre-existing debt closure: updated stale `AGENTS.md` and `docs/adr/README.md` version references from 1.0.5 to 1.0.9, fixed import ordering in `tests/test_production_depth_staff_auth.py`, skipped the disposable-Postgres migration test when Docker is unavailable and no external test database URL is set, pinned legacy workflow action tags to commit SHAs, normalized `root_path` before public/human-only checks in the staff middleware, added monotonic timestamps to `NoticeChecklistRepository` to prevent clock-resolution ordering ties, isolated agent policy and public archive state per test in `tests/test_agent_ready.py`, refreshed the browser QA screenshots and evidence manifest for the dev6 landing page, and added `%0A`/root-path bypass regression tests.
 
 ## [1.0.9] - 2026-12-20
 

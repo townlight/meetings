@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from enum import StrEnum
 from uuid import uuid4
 
@@ -110,6 +110,16 @@ class NoticeChecklistRepository:
                 connection.execute(sa.text("CREATE SCHEMA IF NOT EXISTS townlight_meetings"))
         metadata.create_all(self.engine)
         self.audit_chain = AuditHashChain()
+        self._last_timestamp: datetime | None = None
+
+    def _next_timestamp(self) -> datetime:
+        """Return a strictly increasing UTC timestamp for deterministic ordering."""
+
+        now = datetime.now(UTC)
+        if self._last_timestamp is not None and now <= self._last_timestamp:
+            now = self._last_timestamp + timedelta(microseconds=1)
+        self._last_timestamp = now
+        return now
 
     def record_check(
         self,
@@ -126,7 +136,7 @@ class NoticeChecklistRepository:
         approved_by: str | None,
         actor: str,
     ) -> NoticeChecklistRecord:
-        now = datetime.now(UTC)
+        now = self._next_timestamp()
         record_id = str(uuid4())
         event = self.audit_chain.record_event(
             actor=AuditActor(actor_id=actor, actor_type="staff"),
@@ -210,7 +220,7 @@ class NoticeChecklistRepository:
                 "text":text,"receipt":receipt,"prior_audit_hash":row["last_audit_hash"]})
             connection.execute(notice_checklist_records.update().where(
                 notice_checklist_records.c.id==record_id).values(audit_entries=[*history,entry],
-                last_audit_hash=entry["entry_hash"],updated_at=datetime.now(UTC)))
+                last_audit_hash=entry["entry_hash"],updated_at=self._next_timestamp()))
         return self.get(record_id)
 
     def attach_posting_proof(
@@ -242,7 +252,7 @@ class NoticeChecklistRepository:
                 .values(
                     status=NoticeChecklistStatus.POSTED.value,
                     posting_proof=posting_proof,
-                    updated_at=datetime.now(UTC),
+                    updated_at=self._next_timestamp(),
                     last_audit_hash=entry["entry_hash"],
                     audit_entries=[*history,entry],
                 )
