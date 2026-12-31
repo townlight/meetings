@@ -74,7 +74,16 @@ def test_discovery_endpoints_and_public_openapi(tmp_path: Path) -> None:
     public_openapi = client.get("/api/v1/public/openapi.json")
     assert public_openapi.status_code == 200
     schema = public_openapi.json()
-    assert set(schema["paths"]) == set(PUBLIC_ROUTES)
+    expected_public_paths = {
+        "/health",
+        "/public",
+        "/public/meetings",
+        "/public/meetings/{record_id}",
+        "/public/meetings/{record_id}/{document_kind}.txt",
+        "/public/archive/search",
+    }
+    assert set(schema["paths"]) == expected_public_paths
+    assert set(PUBLIC_ROUTES) == expected_public_paths
     assert "securitySchemes" not in schema.get("components", {})
     for item in schema["paths"].values():
         for operation in item.values():

@@ -39,7 +39,7 @@ def test_docker_compose_stack_declares_real_runtime_services() -> None:
     assert "exec uvicorn townlight_meetings.main:app" in (ROOT / "Dockerfile.backend").read_text(encoding="utf-8")
     backend_dockerfile = (ROOT / "Dockerfile.backend").read_text(encoding="utf-8")
     assert "--proxy-headers" in backend_dockerfile
-    assert "--forwarded-allow-ips=${TOWNLIGHT_MEETINGS_TRUSTED_PROXIES:-172.28.0.10}" in backend_dockerfile
+    assert "--forwarded-allow-ips=\\\"${TOWNLIGHT_MEETINGS_TRUSTED_PROXIES:-172.28.0.10}\\\"" in backend_dockerfile
     assert "celery -A townlight_meetings.worker worker" in compose
     assert "celery -A townlight_meetings.worker beat" in compose
     assert "wget -qO- http://127.0.0.1/" in compose
@@ -60,10 +60,33 @@ def test_docker_compose_stack_declares_real_runtime_services() -> None:
     assert "location = /health" in nginx
     assert "location = /api/v1/public/openapi.json" in nginx
     assert "location = /public" in nginx
+    assert "location = /public/meetings" in nginx
+    assert "location /public/meetings/" in nginx
+    assert "location = /public/archive/search" in nginx
     assert "location /public/" in nginx
+    assert "proxy_set_header Host $http_host;" in nginx
+    assert "proxy_set_header Host $host;" not in nginx
     assert "location = /staff/auth-readiness" in nginx
     assert "location = /staff/session" in nginx
     assert "try_files /index.html =404;" in nginx
+
+    # The public data routes must be proxied to the API before the catch-all
+    # /public/ static location, while /public itself stays the React page.
+    def _location_block(path: str) -> str:
+        marker = f"location {path} {{"
+        start = nginx.index(marker)
+        end = nginx.index("\n    }", start)
+        return nginx[start:end]
+
+    for public_data_location in (
+        "= /public/meetings",
+        "/public/meetings/",
+        "= /public/archive/search",
+    ):
+        block = _location_block(public_data_location)
+        assert "proxy_pass http://api:8776;" in block, public_data_location
+    assert "try_files /index.html =404;" in _location_block("= /public")
+    assert nginx.index("location = /public/meetings") < nginx.index("location /public/")
 
     assert "agent_access:/data/agent-access" in api_service
     assert "agent_access:/data/agent-access" not in worker_service
