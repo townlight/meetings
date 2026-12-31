@@ -21,4 +21,4 @@ RUN python -m pip install --no-cache-dir build \
 
 EXPOSE 8776
 
-CMD ["uvicorn", "townlight_meetings.main:app", "--host", "0.0.0.0", "--port", "8776"]
+CMD ["sh", "-c", "exec uvicorn townlight_meetings.main:app --host 0.0.0.0 --port 8776 --proxy-headers --forwarded-allow-ips=\"${TOWNLIGHT_MEETINGS_TRUSTED_PROXIES:-172.28.0.10}\""]

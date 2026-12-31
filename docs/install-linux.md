@@ -58,7 +58,7 @@ The build and run steps below were checked on Ubuntu 24.04 (64-bit x86). Other c
    curl http://127.0.0.1:8081/api/public/meetings
    ```
 
-   `/health` returns JSON with `"status":"ok"`, `"service":"townlight_meetings"`, `"version":"1.0.9"` and `"townlight_core":"1.3.0.dev4"`. The frontend check returns HTTP 200 and the public meetings call returns the seeded public archive (synthetic Brookfield demo data when `TOWNLIGHT_MEETINGS_DEMO_SEED=1`, the default).
+   `/health` returns JSON with `"status":"ok"`, `"service":"townlight_meetings"`, `"version":"1.0.9"` and `"townlight_core":"1.3.0.dev5"`. The frontend check returns HTTP 200 and the public meetings call returns the seeded public archive (synthetic Brookfield demo data when `TOWNLIGHT_MEETINGS_DEMO_SEED=1`, the default).
 
    All seven services run with `restart: unless-stopped`, so after a server or Docker restart they come back by themselves once the Docker service starts at boot. Confirm Docker is enabled at boot (`sudo systemctl enable docker` on a systemd host).
 
@@ -67,11 +67,13 @@ The build and run steps below were checked on Ubuntu 24.04 (64-bit x86). Other c
 | Service | Default host port | Variable in `.env` |
 |---|---|---|
 | Web UI and `/api/*` proxy (nginx) | 8081 | `TOWNLIGHT_MEETINGS_WEB_PORT` |
-| API (and `/health`, `/public/*`) | 8776 | `TOWNLIGHT_MEETINGS_API_PORT` |
+| API (and `/health`, `/public`, `/public/meetings/*`, `/public/archive/search`) | 8776 | `TOWNLIGHT_MEETINGS_API_PORT` |
 
 The web default is 8081, not 8080, so Meetings and Townlight Records (which uses 8080 and 8000) can run on the same server. The API port 8776 does not clash with Records' 8000. Change either port in `.env` and run `docker compose up -d` to recreate the services with the new port.
 
-On the server, open `http://localhost:8081/`. From another PC on the town network, open `http://<server-address>:8081/` (find the address with `hostname -I`). The public portal is `http://<server-address>:8081/public`.
+Meetings uses the Docker network `172.28.0.0/24` and gives the bundled nginx frontend the fixed address `172.28.0.10` (Records uses `172.29.0.0/24`). The API trusts `172.28.0.10` by default for `X-Forwarded-For` so each resident gets an independent public rate limit. If you put an outer HTTPS reverse proxy in front of the bundled nginx, set `TOWNLIGHT_MEETINGS_TRUSTED_PROXIES` to the bundled nginx address plus the outer proxy address as seen by the API, comma-separated (for example `172.28.0.10,172.28.0.20`). Without this, all visitors behind the outer proxy share one rate limit. If another stack on the same server already uses `172.28.0.0/24`, change `TOWNLIGHT_MEETINGS_DOCKER_SUBNET`, `TOWNLIGHT_MEETINGS_DOCKER_IP_RANGE`, `TOWNLIGHT_MEETINGS_FRONTEND_IP`, and `TOWNLIGHT_MEETINGS_TRUSTED_PROXIES` together in `.env` (for example `172.30.0.0/24`, `172.30.0.128/25`, `172.30.0.10`, `172.30.0.10`), then run `docker compose down` (without `-v`) and `docker compose up -d`. Caution: `TOWNLIGHT_MEETINGS_TRUSTED_PROXIES` also changes the client address the API sees; if you use `TOWNLIGHT_MEETINGS_STAFF_AUTH_MODE=trusted_header`, the API must see the trusted-header proxy's address (set `TOWNLIGHT_MEETINGS_STAFF_SSO_TRUSTED_PROXIES` accordingly) or staff sign-in can return `403`.
+
+On the server, open `http://localhost:8081/`. From another PC on the town network, open `http://<server-address>:8081/` (find the address with `hostname -I`). The public portal is `http://<server-address>:8081/public`. The web port serves `/public` as the React page and proxies the public data routes (`/public/meetings`, `/public/meetings/*`, `/public/archive/search`) to the API. When an operator turns public agent access off, those proxied data routes return 403 on both ports, and `/public` returns 403 on the API port (8776); on the web port (8081), `/public` remains the static React page and its data calls show the 403 refusal.
 
 Both ports are plain HTTP. Keep them on the internal town network; do not forward them from the internet without HTTPS in front. If the server firewall is on, allow the web port, and the API port only if a reverse proxy or staff tools on another host need it:
 
@@ -118,7 +120,7 @@ Set `TOWNLIGHT_MEETINGS_STAFF_AUTH_MODE=oidc` and fill the `TOWNLIGHT_MEETINGS_S
 - Register the redirect URI with your provider as `http://<server-address>:8776/staff/oidc/callback` (or the public `https://` name your reverse proxy maps to the API).
 - In the provider, map staff users to at least one allowed role: `clerk_admin`, `clerk_editor`, `meeting_editor` or `city_attorney`, in the claims named by `TOWNLIGHT_MEETINGS_STAFF_OIDC_ROLE_CLAIMS` (default `roles,groups`).
 - Restart with `docker compose up -d`, then check `http://127.0.0.1:8776/staff/auth-readiness` shows mode `oidc` with `ready: true`. Start sign-in at `http://<server-address>:8776/staff/login`.
-- The bundled frontend nginx on 8081 forwards only `/api/*`, `/staff/auth-readiness` and `/staff/session` to the API, and serves the React app for other `/staff/...` paths. Browser OIDC login and its session cookie therefore run on the API origin (8776). If you want the React UI on a public `https://` name, put one reverse proxy in front that routes `/api/`, `/staff/login`, `/staff/oidc/callback`, `/staff/logout`, `/staff/session` and `/staff/auth-readiness` to the API and the rest to the frontend, so the cookie and `/staff/session` share one origin.
+- The bundled frontend nginx on 8081 forwards `/api/*`, `/robots.txt`, `/llms.txt`, `/health`, `/api/v1/public/openapi.json`, `/public/meetings`, `/public/meetings/*`, `/public/archive/search`, `/staff/auth-readiness` and `/staff/session` to the API, and serves the React app for `/public`, other `/staff/...` paths and the rest of the site. Browser OIDC login and its session cookie therefore run on the API origin (8776). If you want the React UI on a public `https://` name, put one reverse proxy in front that routes `/api/`, `/staff/login`, `/staff/oidc/callback`, `/staff/logout`, `/staff/session` and `/staff/auth-readiness` to the API and the rest to the frontend, so the cookie and `/staff/session` share one origin.
 
 OIDC browser sign-in was not exercised against a live identity provider in this repository's Linux test; only the unconfigured-mode readiness and error responses were checked.
 
@@ -153,7 +155,7 @@ docker compose exec ollama ollama pull gemma4:e4b
 
 ## What to back up
 
-Data lives in Docker named volumes and survives restarts and rebuilds. The Compose project name defaults to the folder name (`meetings`), so on a clone in `~/meetings` the volumes are `meetings_pgdata` (PostgreSQL 17 database), `meetings_exports` (packet and export files, mounted at `/data/exports` in the API and worker), `meetings_redisdata` and `meetings_ollamadata` (pulled AI models). Check the names with `docker volume ls`. `docker compose down` keeps the volumes; `docker compose down -v` deletes them and all data.
+Data lives in Docker named volumes and survives restarts and rebuilds. The Compose project name defaults to the folder name (`meetings`), so on a clone in `~/meetings` the volumes are `meetings_pgdata` (PostgreSQL 17 database), `meetings_exports` (packet and export files, mounted at `/data/exports` in the API and worker), `meetings_agent_access` (Agent-Ready policy, hashed delegated tokens, and audit log, mounted at `/data/agent-access` in the API only via `TOWNLIGHT_MEETINGS_AGENT_ACCESS_PATH=/data/agent-access/townlight-meetings.json`), `meetings_redisdata` and `meetings_ollamadata` (pulled AI models). Check the names with `docker volume ls`. `docker compose down` keeps the volumes; `docker compose down -v` deletes them and all data. Agent-Ready policy defaults (`TOWNLIGHT_MEETINGS_PUBLIC_AGENTS_ENABLED`, `TOWNLIGHT_MEETINGS_AI_TRAINING_ALLOWED`, `TOWNLIGHT_MEETINGS_DELEGATED_AGENTS_ENABLED`, `TOWNLIGHT_MEETINGS_AGENT_RATE_LIMIT_PER_MINUTE`) can be set in `.env`; once the saved sidecar exists, the saved policy wins over environment variables.
 
 Back up on a schedule:
 
@@ -175,12 +177,21 @@ Back up on a schedule:
 
   Adjust `meetings_exports` to your project's volume name from `docker volume ls`.
 
+- **Agent Access policy, tokens, and audit log** — the `agent_access` volume:
+
+  ```bash
+  docker run --rm -v meetings_agent_access:/data:ro -v "$PWD":/backup alpine tar czf /backup/agent_access_$(date +%Y%m%d).tar.gz -C /data .
+  ```
+
+  Adjust `meetings_agent_access` to your project's volume name from `docker volume ls`.
+
 Restore into a running stack (stop the writers first):
 
 ```bash
 docker compose stop api worker beat
 gunzip -c backup_YYYYMMDD.sql.gz | docker compose exec -T postgres psql -U townlight_meetings townlight_meetings
 docker run --rm -v meetings_exports:/data -v "$PWD":/backup alpine tar xzf /backup/exports_YYYYMMDD.tar.gz -C /data
+docker run --rm -v meetings_agent_access:/data -v "$PWD":/backup alpine tar xzf /backup/agent_access_YYYYMMDD.tar.gz -C /data
 docker compose up -d
 ```
 
@@ -199,7 +210,7 @@ There is no automatic updater. To update to newer source:
    docker compose up -d --build
    ```
 
-   Compose rebuilds the backend and frontend images, recreates the changed containers and keeps the existing volumes, so your database, exports and pulled models stay. On a new database the app creates its tables on startup; Compose does not run schema migrations automatically, so check `CHANGELOG.md` and back up before updating a stack that already holds data.
+   Compose rebuilds the backend and frontend images, recreates the changed containers and keeps the existing volumes, so your database, exports, Agent Access policy/tokens/audit, and pulled models stay. On a new database the app creates its tables on startup; Compose does not run schema migrations automatically, so check `CHANGELOG.md` and back up before updating a stack that already holds data.
 
 ## Stopping, starting and checking
 

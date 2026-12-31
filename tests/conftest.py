@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import sys
 import warnings
 from pathlib import Path
 
 import pytest
+
+os.environ.setdefault("TOWNLIGHT_MEETINGS_TESTING", "1")
 
 SIBLING_TOWNLIGHT_CORE = Path(__file__).resolve().parents[1].parent / "core"
 if SIBLING_TOWNLIGHT_CORE.is_dir() and str(SIBLING_TOWNLIGHT_CORE) not in sys.path:
@@ -22,7 +25,6 @@ if SIBLING_TOWNLIGHT_CORE.is_dir():
         townlight_core.auth.__path__.append(townlight_core_auth_path)
 
 from townlight_meetings.main import STAFF_AUTH_MODE_ENV_VAR, STAFF_OPEN_MODE
-
 
 if sys.platform == "win32":
     with warnings.catch_warnings():

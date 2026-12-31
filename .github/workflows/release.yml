@@ -123,7 +123,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: townlight/core
-          ref: c1e2bbc9d27ca725f900e447ac6ac61ac5776135
+          ref: 4a4d64cf742eeeadfef06dc05e68e6758cc40278
           path: townlight_meetings-release-${{ github.run_id }}/.tmp-townlight_core
       - name: Build and install exact Core candidate wheel
         run: |
