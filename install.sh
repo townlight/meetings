@@ -128,6 +128,9 @@ docker compose version
 if ! docker info >/dev/null 2>&1; then
     fail "Docker daemon is not reachable. Start Docker (sudo systemctl start docker), make sure your user is in the docker group (log out and back in), then rerun ./install.sh."
 fi
+if ! command -v curl >/dev/null 2>&1 && ! command -v wget >/dev/null 2>&1; then
+    fail "curl or wget is needed to check health endpoints. On Ubuntu: sudo apt install -y curl, then rerun ./install.sh."
+fi
 
 step "Preparing local environment file"
 if [[ ! -f "$TEMPLATE_PATH" ]]; then
@@ -155,6 +158,9 @@ if [[ ! -e "$ENV_PATH" ]]; then
     fi
 else
     echo ".env already exists; preserving local settings."
+    if [[ -f "$ENV_PATH" ]] && grep -qF "$PASSWORD_PLACEHOLDER" "$ENV_PATH"; then
+        echo "WARNING: .env still uses the placeholder $PASSWORD_KEY. Replace it with a strong password (e.g. openssl rand -hex 24) before shared use."
+    fi
 fi
 
 api_port="$(read_env_value "TOWNLIGHT_MEETINGS_API_PORT" "8776")"
@@ -199,9 +205,6 @@ for required_service in api frontend; do
 done
 
 step "Checking health endpoints"
-if ! command -v curl >/dev/null 2>&1 && ! command -v wget >/dev/null 2>&1; then
-    fail "curl is needed to check health endpoints. On Ubuntu: sudo apt install curl, then rerun ./install.sh."
-fi
 wait_http "http://127.0.0.1:${api_port}/health" "Townlight Meetings API"
 wait_http "http://127.0.0.1:${web_port}/" "Townlight Meetings staff app"
 
