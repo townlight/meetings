@@ -1,7 +1,7 @@
 {
   "page": "docs/index.html",
-  "page_sha256": "2074079cf4ffcde119597f900258551ecf80b3f8c1bffcf3ebb3ecbd65b1792c",
-  "reviewed_at": "2026-12-31T22:36:40.000Z",
+  "page_sha256": "03b613ac38afffbedf88d16fd6fa8a87dc0333d4a11e6567c511a02adeb340c1",
+  "reviewed_at": "2027-01-01T21:36:37.541Z",
   "version": "1.0.9",
   "scope": "Current Meetings 1.0.9 repository landing page only; desktop/mobile headless rendering, images, overflow, skip navigation and console. Installed acceptance is separate. Earlier browser evidence is preserved.",
   "screenshots": {
@@ -24,7 +24,7 @@
       "focusVisible": true,
       "skipWorks": true,
       "console_errors": [],
-      "screenshot_bytes": 533147
+      "screenshot_bytes": 533106
     },
     {
       "label": "mobile",
@@ -41,7 +41,7 @@
       "focusVisible": true,
       "skipWorks": true,
       "console_errors": [],
-      "screenshot_bytes": 367843
+      "screenshot_bytes": 367817
     }
   ]
 }
