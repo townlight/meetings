@@ -25,15 +25,15 @@ jobs:
       group: scott-desktop-cleanroom-${{ github.repository }}
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Set up Python for direct-pip cleanroom
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
 
       - name: Set up Node for frontend cleanroom
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "22"
 
@@ -111,19 +111,19 @@ jobs:
       run:
         working-directory: townlight_meetings-release-${{ github.run_id }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
           clean: false
           path: townlight_meetings-release-${{ github.run_id }}
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
       - name: Checkout pinned Core candidate and canonical provenance fixtures
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: townlight/core
-          ref: 4a4d64cf742eeeadfef06dc05e68e6758cc40278
+          ref: 90b54c3c56205173c70246b195e1f9bd1f5bd2a1
           path: townlight_meetings-release-${{ github.run_id }}/.tmp-townlight_core
       - name: Build and install exact Core candidate wheel
         run: |
@@ -142,15 +142,15 @@ jobs:
       run:
         working-directory: townlight_meetings-release-${{ github.run_id }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
           clean: false
           path: townlight_meetings-release-${{ github.run_id }}
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.11"
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "22"
       - name: Build and install exact Core candidate wheel
@@ -195,7 +195,7 @@ jobs:
             --artifacts-dir dist \
             --output release-attestation.json
       - name: Install cosign
-        uses: sigstore/cosign-installer@v4.1.4
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab
       - name: Sign release attestation
         run: cosign sign-blob release-attestation.json --bundle release-attestation.json.bundle --yes
       - name: Verify release attestation before publication
@@ -210,7 +210,7 @@ jobs:
             --expected-target "${{ steps.release_ref.outputs.target_commit }}" \
             --expected-tree "${{ steps.release_ref.outputs.target_tree }}"
       - name: Upload release build artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: townlight_meetings-release-dist
           path: |
@@ -227,13 +227,13 @@ jobs:
       run:
         working-directory: townlight_meetings-release-${{ github.run_id }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
           clean: false
           path: townlight_meetings-release-${{ github.run_id }}
 
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: townlight_meetings-release-dist
           path: townlight_meetings-release-${{ github.run_id }}/release-assets
@@ -307,15 +307,15 @@ jobs:
       group: scott-desktop-cleanroom-${{ github.repository }}
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: Set up Python for release-asset cleanroom
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
 
       - name: Set up Node for frontend cleanroom
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "22"
 

@@ -16,6 +16,7 @@ from uuid import uuid4
 
 import httpx
 from townlight_core.agent_ready import HumanOnlyAccessError, assert_human_only_route
+from townlight_core.agent_ready.openapi import strip_root_prefix
 from townlight_core.auth import (
     AuthenticatedPrincipal,
     authorize_bearer_roles,
@@ -221,7 +222,9 @@ async def enforce_staff_api_access(request: Request, call_next):
         payload = exc.detail if isinstance(exc.detail, dict) else {"message": str(exc.detail)}
         return JSONResponse(status_code=exc.status_code, content={"detail": payload})
 
-    path = request.url.path
+    raw_path = request.scope.get("path") or request.url.path
+    root_path = request.scope.get("root_path") or ""
+    path = strip_root_prefix(raw_path, root_path) if root_path else raw_path
     if not is_public_agent_read_path(path):
         try:
             assert_human_only_route(request)

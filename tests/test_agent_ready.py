@@ -17,7 +17,7 @@ from townlight_meetings.agent_ready import (
     require_agent_operator,
     resolve_agent_access_path,
 )
-from townlight_meetings.main import app, public_archive
+from townlight_meetings.main import app, public_archive, public_comments
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -25,13 +25,37 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture(autouse=True)
 def _reset_agent_policy() -> Any:
     store = app.state.agent_access_store
-    store.update_policy(
-        public_agents_enabled=True,
-        ai_training_allowed=False,
-        delegated_agents_enabled=False,
-        rate_limit_per_minute=60,
-    )
+
+    def _reset() -> None:
+        store.update_policy(
+            public_agents_enabled=True,
+            ai_training_allowed=False,
+            delegated_agents_enabled=False,
+            rate_limit_per_minute=60,
+        )
+
+    _reset()
     yield
+    _reset()
+
+
+@pytest.fixture(autouse=True)
+def _restore_public_archive() -> Any:
+    records = dict(public_archive._records)
+    by_meeting = dict(public_archive._records_by_meeting)
+    comments = dict(public_comments._comments)
+    comments_by_record = {
+        key: list(value) for key, value in public_comments._comments_by_record.items()
+    }
+    yield
+    public_archive._records.clear()
+    public_archive._records.update(records)
+    public_archive._records_by_meeting.clear()
+    public_archive._records_by_meeting.update(by_meeting)
+    public_comments._comments.clear()
+    public_comments._comments.update(comments)
+    public_comments._comments_by_record.clear()
+    public_comments._comments_by_record.update(comments_by_record)
 
 
 def _client(ip: str = "198.51.100.10") -> TestClient:
@@ -504,3 +528,139 @@ def test_live_llms_discloses_api_only_operator_controls() -> None:
     assert "API-only on unreleased" in response.text
     assert "clerk_admin" in response.text
     assert "Meeting publication, policy changes, and token administration" in response.text
+
+
+class _UvicornRootPath:
+    """Simulate uvicorn setting scope['path'] = root_path + request path."""
+
+    def __init__(self, target_app: Any, root_path: str) -> None:
+        self.app = target_app
+        self.root_path = root_path
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        if scope["type"] == "http":
+            scope = dict(scope)
+            scope["root_path"] = self.root_path
+            scope["path"] = self.root_path + scope["path"]
+        await self.app(scope, receive, send)
+
+
+def test_trailing_newline_path_cannot_bypass_public_policy_or_rate_limit() -> None:
+    operator_client = _client("198.51.100.80")
+    off = operator_client.put(
+        "/api/v1/agent/policy",
+        json={"public_agents_enabled": False},
+    )
+    assert off.status_code == 200
+
+    client = _client("198.51.100.81")
+    for path in (
+        "/public%0A",
+        "/public/meetings%0A",
+        "/llms.txt%0A",
+        "/api/v1/public/openapi.json%0A",
+    ):
+        response = client.get(path)
+        assert response.status_code == 403, path
+        assert response.json()["error"]["code"] == "public_agents_disabled"
+
+    enabled = operator_client.put(
+        "/api/v1/agent/policy",
+        json={"public_agents_enabled": True, "rate_limit_per_minute": 1},
+    )
+    assert enabled.status_code == 200
+
+    limited_client = _client("198.51.100.82")
+    first = limited_client.get("/public/meetings%0A")
+    assert first.status_code in {200, 404}, first.text
+    for _ in range(2):
+        limited = limited_client.get("/public/meetings%0A")
+        assert limited.status_code == 429, limited.text
+        assert limited.json()["error"]["code"] == "public_rate_limited"
+
+    other = _client("198.51.100.83")
+    first_page = other.get("/public%0A")
+    assert first_page.status_code in {200, 404}, first_page.text
+    second_page = other.get("/public%0A")
+    assert second_page.status_code == 429
+    assert second_page.json()["error"]["code"] == "public_rate_limited"
+
+
+def test_trailing_slash_root_path_enforces_public_policy_rate_limit_and_mcp() -> None:
+    operator_client = _client("198.51.100.84")
+    minted = operator_client.post(
+        "/api/v1/agent/tokens",
+        json={"name": "trailing-slash-root-agent", "scopes": ["read"]},
+    )
+    assert minted.status_code == 201, minted.text
+    token = minted.json()["bearer_token"]
+    off = operator_client.put(
+        "/api/v1/agent/policy",
+        json={"delegated_agents_enabled": True, "public_agents_enabled": False},
+    )
+    assert off.status_code == 200
+
+    prefixed = TestClient(app, client=("198.51.100.85", 50000), root_path="/meetings/")
+    for path in (
+        "/meetings//public",
+        "/meetings//public/meetings",
+        "/meetings//llms.txt",
+        "/meetings//api/v1/public/openapi.json",
+    ):
+        response = prefixed.get(path)
+        assert response.status_code == 403, (path, response.text)
+        assert response.json()["error"]["code"] == "public_agents_disabled"
+
+    mcp = prefixed.post(
+        "/meetings//api/v1/agent/mcp",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+    )
+    assert mcp.status_code == 200, mcp.text
+    assert {"meetings_health", "meetings_public_calendar"} <= {
+        tool["name"] for tool in mcp.json()["result"]["tools"]
+    }
+
+    enabled = operator_client.put(
+        "/api/v1/agent/policy",
+        json={"public_agents_enabled": True, "rate_limit_per_minute": 1},
+    )
+    assert enabled.status_code == 200
+    limited = TestClient(app, client=("198.51.100.86", 50000), root_path="/meetings/")
+    first = limited.get("/meetings//public/meetings")
+    assert first.status_code == 200, first.text
+    for _ in range(2):
+        blocked = limited.get("/meetings//public/meetings")
+        assert blocked.status_code == 429, blocked.text
+        assert blocked.json()["error"]["code"] == "public_rate_limited"
+
+
+def test_odd_root_path_values_enforce_public_policy_and_rate_limit() -> None:
+    operator_client = _client("198.51.100.87")
+    off = operator_client.put(
+        "/api/v1/agent/policy",
+        json={"public_agents_enabled": False},
+    )
+    assert off.status_code == 200
+
+    for index, root_path in enumerate(("meetings", "meetings/", "//meetings")):
+        wrapped = _UvicornRootPath(app, root_path)
+        client = TestClient(wrapped, client=(f"198.51.100.{88 + index}", 50000))
+        for path in ("/public", "/public/meetings", "/llms.txt", "/api/v1/public/openapi.json"):
+            response = client.get(path)
+            assert response.status_code == 403, (root_path, path, response.text)
+            assert response.json()["error"]["code"] == "public_agents_disabled"
+
+    enabled = operator_client.put(
+        "/api/v1/agent/policy",
+        json={"public_agents_enabled": True, "rate_limit_per_minute": 1},
+    )
+    assert enabled.status_code == 200
+    for index, root_path in enumerate(("meetings", "meetings/", "//meetings")):
+        wrapped = _UvicornRootPath(app, root_path)
+        client = TestClient(wrapped, client=(f"198.51.100.{91 + index}", 50000))
+        first = client.get("/public/meetings")
+        assert first.status_code == 200, (root_path, first.text)
+        second = client.get("/public/meetings")
+        assert second.status_code == 429, (root_path, second.text)
+        assert second.json()["error"]["code"] == "public_rate_limited"
