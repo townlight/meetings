@@ -4,6 +4,7 @@ import ast
 import importlib
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import time
 import uuid
@@ -398,6 +399,8 @@ def test_alembic_command_upgrades_real_pgvector_database(
     name = f"townlight_meetings-m2-{uuid.uuid4().hex[:12]}"
     docker_host = os.environ.get("TOWNLIGHT_MEETINGS_DOCKER_HOST_ADDRESS", "127.0.0.1")
     external_url = os.environ.get("TOWNLIGHT_MEETINGS_TEST_DATABASE_URL")
+    if not external_url and shutil.which("docker") is None:
+        pytest.skip("Docker is required for the disposable Postgres migration test")
     if external_url:
         target = make_url(external_url)
         assert target.host in {"127.0.0.1", "localhost"}
@@ -794,7 +797,7 @@ def test_cc5_docs_claims_registry_maps_data_model_claims_to_tests_historical_edi
     assert "civicclerk_0011" in readme
     assert "test_packet_versions_are_versioned_per_meeting_by_schema_contract" in readme
     assert "test_civiccore_document_and_search_extraction_boundary_is_documented" in readme
-    for text in [manual, changelog, landing]:
-        assert "CC-5" in text
-        assert "civicclerk_0011" in text
-        assert "closed-session ACL" in text
+    for document in [manual, changelog, landing]:
+        assert "CC-5" in document
+        assert "civicclerk_0011" in document
+        assert "closed-session ACL" in document

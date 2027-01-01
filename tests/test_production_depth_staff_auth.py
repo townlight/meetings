@@ -882,3 +882,41 @@ def _configure_oidc_browser(monkeypatch: pytest.MonkeyPatch, *, roles: list[str]
 
 def _base64url(value: bytes) -> str:
     return base64.urlsafe_b64encode(value).decode("ascii").rstrip("=")
+
+
+@pytest.mark.asyncio
+async def test_oidc_browser_session_agent_admin_requires_csrf_origin_or_header(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    token = _configure_oidc_browser(monkeypatch, roles=["clerk_admin"])
+
+    from townlight_meetings import main as main_module
+
+    monkeypatch.setattr(
+        main_module,
+        "_exchange_oidc_authorization_code",
+        lambda code, config, *, code_verifier: {"id_token": token},
+    )
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://clerk.example.gov") as client:
+        client.cookies.set(STAFF_OIDC_STATE_COOKIE_NAME, "state-123", domain="clerk.example.gov")
+        client.cookies.set(STAFF_OIDC_PKCE_COOKIE_NAME, "pkce-verifier-123", domain="clerk.example.gov")
+        callback = await client.get(
+            "/staff/oidc/callback?code=abc123&state=state-123",
+            follow_redirects=False,
+        )
+        assert callback.status_code == 302
+        blocked = await client.put(
+            "/api/v1/agent/policy",
+            headers={"Origin": "https://evil.example"},
+            json={"public_agents_enabled": False},
+        )
+        assert blocked.status_code == 403
+        assert "CSRF" in blocked.text
+        allowed = await client.put(
+            "/api/v1/agent/policy",
+            headers={"Origin": "https://clerk.example.gov"},
+            json={"public_agents_enabled": True},
+        )
+        assert allowed.status_code == 200
+        assert allowed.json()["public_agents_enabled"] is True

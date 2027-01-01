@@ -60,14 +60,14 @@ jobs:
       run:
         working-directory: townlight_meetings-checkout-${{ github.run_id }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           clean: false
           path: townlight_meetings-checkout-${{ github.run_id }}
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.11"
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: "22"
       - name: Build and install exact Core candidate wheel
@@ -202,3 +202,38 @@ jobs:
           TOWNLIGHT_MEETINGS_EVAL_OFFLINE: "1"
           NO_NETWORK: "1"
         run: python scripts/run-prompt-evals.py
+
+  agent-manifest:
+    name: Agent-Ready manifest and discovery checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: forkcommons/.github
+          ref: d19712e080be0fdafe169c5abd9ee7ce59a8fe7a
+          path: .forkcommons-standard
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: townlight/core
+          ref: 90b54c3c56205173c70246b195e1f9bd1f5bd2a1
+          path: .ci-core
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build and install exact Core candidate wheel
+        run: |
+          python -m pip install --disable-pip-version-check build
+          python scripts/install-core-candidate.py --core-source .ci-core
+      - name: Install package and test dependencies
+        run: python -m pip install --disable-pip-version-check -e ".[dev]"
+      - name: Validate install-manifest.json
+        run: |
+          python -m pip install --disable-pip-version-check jsonschema==4.23.0
+          python .forkcommons-standard/tools/forkcommons-agent-check/agent_check.py verify-manifest install-manifest.json
+          python -c "import json, jsonschema; s=json.load(open('.forkcommons-standard/schemas/install-manifest.v1.schema.json')); d=json.load(open('install-manifest.json')); jsonschema.Draft202012Validator(s).validate(d); print('Draft 2020-12 schema PASS')"
+      - name: Agent-Ready regression tests
+        env:
+          TOWNLIGHT_MEETINGS_TESTING: "1"
+        run: python -m pytest tests/test_agent_ready.py -q

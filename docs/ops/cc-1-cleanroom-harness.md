@@ -14,7 +14,7 @@ Sprint: CC-1.
 CC-1 proves Townlight Meetings can be built and verified from a clean container while
 pinning the current upstream platform to the exact Core commit recorded in
 `config/core-source.json`, rather than moving Core `main`. The installed
-dependency is `townlight-core` 1.3.0.dev3, built from that source. The original
+dependency is `townlight-core` 1.3.0.dev6, built from that source. The original
 `v1.2.1` release is verified separately as historical provenance, never installed
 or relabeled as the current dependency.
 
@@ -100,8 +100,8 @@ desktop state.
 ## Upstream Pin
 
 The current dependency commit is
-`9dc56e1899fd1324440df23419bb1acd314d3489`, distribution `townlight-core`
-1.3.0.dev3 and principal import `townlight_core`. The bootstrap rejects stale
+`90b54c3c56205173c70246b195e1f9bd1f5bd2a1`, distribution `townlight-core`
+1.3.0.dev6 and principal import `townlight_core`. The bootstrap rejects stale
 or modified provider sources. Current package-index publication is not assumed.
 
 The unchanged historical freeze release is:

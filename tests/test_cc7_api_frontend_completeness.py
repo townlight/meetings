@@ -159,6 +159,9 @@ def test_protected_cc7_paths_are_behind_staff_auth_middleware() -> None:
     unprotected_exact = {
         "/",
         "/health",
+        "/robots.txt",
+        "/llms.txt",
+        "/api/v1/public/openapi.json",
         "/favicon.ico",
         "/openapi.json",
         "/docs",
@@ -175,12 +178,32 @@ def test_protected_cc7_paths_are_behind_staff_auth_middleware() -> None:
         path = getattr(route, "path", "")
         if not path or path in unprotected_exact or path.startswith(unprotected_prefixes):
             continue
+        if path == "/api/v1/agent" or path.startswith("/api/v1/agent/"):
+            # Agent Access admin routes authenticate via the operator dependency
+            # (covered by test_agent_admin_routes_require_staff_session_without_login).
+            continue
         concrete = path.replace("{meeting_id}", "meeting-1").replace("{body_id}", "body-1")
         concrete = concrete.replace("{item_id}", "item-1").replace("{record_id}", "record-1")
         concrete = concrete.replace("{motion_id}", "motion-1").replace("{vote_id}", "vote-1")
         concrete = concrete.replace("{minute_id}", "minute-1").replace("{connector_name}", "granicus")
         concrete = concrete.replace("{source_id}", "source-1").replace("{document_kind}", "agenda")
         assert _is_staff_protected_path(concrete), f"{path} is not covered by staff auth middleware"
+
+
+@pytest.mark.uses_townlight_meetings_default_staff_mode
+def test_agent_admin_routes_require_staff_session_without_login() -> None:
+    admin_requests = (
+        ("GET", "/api/v1/agent/policy", None),
+        ("PUT", "/api/v1/agent/policy", {"public_agents_enabled": True}),
+        ("GET", "/api/v1/agent/tokens", None),
+        ("POST", "/api/v1/agent/tokens", {"name": "no-login", "scopes": ["read"]}),
+        ("DELETE", "/api/v1/agent/tokens/token-1", None),
+        ("GET", "/api/v1/agent/audit", None),
+    )
+    client = TestClient(app, client=("198.51.100.200", 50000))
+    for method, path, payload in admin_requests:
+        response = client.request(method, path, json=payload)
+        assert response.status_code == 401, f"{method} {path} returned {response.status_code}"
 
 
 def test_staff_auth_enforcement_uses_townlight_core_helpers() -> None:

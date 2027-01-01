@@ -16,19 +16,19 @@ jobs:
       run:
         working-directory: .
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.13'
           cache: pip
           cache-dependency-path: '**/pyproject.toml'
       - name: Install pinned shared Core
-        run: python -m pip install git+https://github.com/townlight/core.git@9dc56e1899fd1324440df23419bb1acd314d3489
+        run: python -m pip install git+https://github.com/townlight/core.git@90b54c3c56205173c70246b195e1f9bd1f5bd2a1
       - name: Install component and test tools
         run: python -m pip install -e ".[dev]" pytest
       - name: Restore cached PostGIS bundle
         id: postgis-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ${{ runner.temp }}\postgis-cache\postgis-bundle-pg17-3.6.2x64.zip
           key: postgis-bundle-pg17-3.6.2x64-7ba180ee2a352987
@@ -40,7 +40,7 @@ jobs:
         run: ./.github/scripts/prepare-windows-test-db.ps1 -WithVector -WithPostgis
       - name: Save PostGIS bundle to the CI cache
         if: steps.postgis-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: ${{ runner.temp }}\postgis-cache\postgis-bundle-pg17-3.6.2x64.zip
           key: postgis-bundle-pg17-3.6.2x64-7ba180ee2a352987
@@ -48,7 +48,7 @@ jobs:
         run: python -X utf8 -m pytest tests -q -ra --junitxml=windows-contracts.xml
       - name: Preserve results
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: windows-contract-results
           path: ./windows-contracts.xml
