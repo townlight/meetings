@@ -142,7 +142,7 @@ def vendor_network_sync() -> dict[str, Any]:
         }
 
     repository = VendorSyncRepository(
-        db_url=os.environ.get(VENDOR_NETWORK_SYNC_DB_URL_ENV_VAR)
+        db_url=(os.environ.get(VENDOR_NETWORK_SYNC_DB_URL_ENV_VAR) or "").strip() or None
     )
     report_dir = Path(
         os.environ.get(
