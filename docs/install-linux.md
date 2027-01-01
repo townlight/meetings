@@ -6,7 +6,7 @@ The build and run steps below were checked on Ubuntu 24.04 (64-bit x86). Other c
 
 ## What you need
 
-- A Linux server (64-bit x86) with **Docker Engine** and the **Compose plugin** (`docker compose version` must work). This repository has no Linux installer script, so install Docker yourself. On Ubuntu:
+- A Linux server (64-bit x86) with **Docker Engine** and the **Compose plugin** (`docker compose version` must work). `./install.sh` sets up Meetings but does not install Docker, so install Docker yourself first. On Ubuntu:
 
   ```bash
   sudo apt update
@@ -29,7 +29,17 @@ The build and run steps below were checked on Ubuntu 24.04 (64-bit x86). Other c
    cd meetings
    ```
 
-2. Create `.env` from the example and set a database password:
+2. Run the Linux installer script (this replaces manual steps 3 and 4 below — it checks Docker and `curl`/`wget`, creates `.env` with a random Postgres password if missing, starts Compose, and waits for `/health` and `/`):
+
+   ```bash
+   ./install.sh
+   # Or check prerequisites only without writing .env or starting containers:
+   ./install.sh --dry-run
+   ```
+
+   If you already copied `.env` yourself, make sure `TOWNLIGHT_MEETINGS_POSTGRES_PASSWORD` is no longer `change-this-before-shared-use` — `./install.sh` preserves an existing `.env` and warns if the placeholder password is still set.
+
+3. *(Manual alternative to `./install.sh`)* Create `.env` from the example and set a database password:
 
    ```bash
    cp docs/examples/docker.env.example .env
@@ -41,7 +51,7 @@ The build and run steps below were checked on Ubuntu 24.04 (64-bit x86). Other c
 
    Postgres reads `TOWNLIGHT_MEETINGS_POSTGRES_PASSWORD` only when it first creates the `pgdata` volume. If you change it after the stack has started, also change the password inside Postgres or remove the volume (which deletes your data).
 
-3. Build and start all seven services:
+4. *(Manual alternative to `./install.sh`)* Build and start all seven services:
 
    ```bash
    docker compose up -d --build
@@ -49,7 +59,7 @@ The build and run steps below were checked on Ubuntu 24.04 (64-bit x86). Other c
 
    This builds the API/worker/beat image (`Dockerfile.backend`, which installs the pinned Townlight Core candidate with `scripts/install-core-candidate.py`) and the frontend image (`Dockerfile.frontend`), then starts `postgres`, `redis`, `ollama`, `api`, `worker`, `beat` and `frontend`. The first build takes several minutes and needs the network access listed above.
 
-4. Check that it is up:
+5. Check that it is up:
 
    ```bash
    docker compose ps
