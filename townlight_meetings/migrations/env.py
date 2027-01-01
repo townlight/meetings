@@ -21,7 +21,7 @@ target_metadata = Base.metadata
 
 def _database_url() -> str:
     """Resolve the one database URL used by both TownlightCore and Townlight Meetings."""
-    url = config.get_main_option("sqlalchemy.url") or os.environ.get("DATABASE_URL")
+    url = (config.get_main_option("sqlalchemy.url") or os.environ.get("DATABASE_URL") or "").strip() or None
     if not url:
         raise RuntimeError(
             "Townlight Meetings migrations require a database URL. Set DATABASE_URL or "

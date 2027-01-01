@@ -102,7 +102,7 @@ Townlight for Windows 1.13.0.3 is the current signed public beta. See the [relea
 
 ## Agent-Ready discovery and operator controls
 
-Townlight Meetings implements the [ForkCommons Agent-Ready Standard v1.0](https://github.com/forkcommons/.github/blob/main/docs/AGENT-READY-STANDARD.md). The signed Windows 1.13.0.3 MSI (Townlight Meetings 1.0.9 with Townlight Core 1.3.0.dev4) is Level 1: `install-manifest.json` describes the verified download, checksums, silent install, headless bootstrap, and `/health`. Unreleased `main` (Townlight Meetings 1.0.9 with Townlight Core 1.3.0.dev6) adds Level 2 discovery and Level 3 operator-controlled delegated access. See [docs/AGENT-API.md](docs/AGENT-API.md) for the full endpoint, policy, MCP, and human-only gate reference.
+Townlight Meetings implements the [ForkCommons Agent-Ready Standard v1.0](https://github.com/forkcommons/.github/blob/main/docs/AGENT-READY-STANDARD.md). The signed Windows 1.13.0.3 MSI (Townlight Meetings 1.0.9 with Townlight Core 1.3.0.dev4) is Level 1: `install-manifest.json` describes the verified download, checksums, silent install, headless bootstrap, and `/health`. Unreleased `main` (Townlight Meetings 1.0.9 with Townlight Core 1.3.0.dev7) adds Level 2 discovery and Level 3 operator-controlled delegated access. See [docs/AGENT-API.md](docs/AGENT-API.md) for the full endpoint, policy, MCP, and human-only gate reference.
 
 ### For non-technical staff
 
